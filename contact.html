@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact Us — Project2</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Crect width='34' height='34' rx='9' fill='%2394168A'/%3E%3Ctext x='17' y='23' font-size='19' text-anchor='middle' fill='white'%3E%E2%97%86%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="src/style.css">
+<script>
+/* Applied as early as possible (before first paint) so there is no flash
+   of the wrong theme: read the saved choice from localStorage, or fall
+   back to the OS-level prefers-color-scheme, and stamp it on <html> right
+   away. A later explicit toggle click always overrides and persists. */
+(function(){
+  try{
+    var saved = localStorage.getItem('heritage_theme');
+    if(saved === 'light' || saved === 'dark'){
+      document.documentElement.setAttribute('data-theme', saved);
+    }
+    // else: leave data-theme unset — the @media(prefers-color-scheme) CSS
+    // block picks up the OS preference on its own with no JS needed.
+  }catch(e){ /* localStorage unavailable (private mode etc.) — default light */ }
+  // Store color SCHEME (one of 8 — Deep Purple / Wayfair Purple-Magenta /
+  // Coral Red / Ocean Teal / Forest Green / Midnight Navy / Sunset Amber /
+  // Rose Quartz) is an admin-wide setting, not a per-visitor
+  // preference — see setColorScheme() in src/legacy-ui.js, which is what
+  // actually writes this — so it's read straight out of the shared
+  // store_settings record (same 'hwm_db::' key namespace as
+  // src/localdb.js's S.get, duplicated here in plain JSON because that
+  // file hasn't loaded yet at this point in <head>) rather than from a
+  // visitor-specific key like heritage_theme above. Stamped here, before
+  // first paint, so there's no flash of the wrong scheme. This list is a
+  // literal duplicate of COLOR_SCHEMES in legacy-ui.js (same 4 ids + the
+  // same --purple/favicon-fill hexes from style.css's [data-scheme="..."]
+  // blocks) because CSS custom properties can't be read into an <svg> data
+  // URI, and this runs before legacy-ui.js/style.css's cascade is even
+  // parsed — see applyFavicon() in legacy-ui.js, the one other place this
+  // same list appears, for when admin changes the scheme live.
+  try{
+    var COLOR_SCHEME_FILLS = {
+      'wayfair':       '%237C3AED',
+      'coral-red':     '%23E1362B',
+      'ocean-teal':    '%230E8074',
+      'forest-green':  '%231B7A3D',
+      'midnight-navy': '%231D4E89',
+      'sunset-amber':  '%23C2790C',
+      'rose-quartz':   '%23C2255C'
+    };
+    var settingsRaw = localStorage.getItem('hwm_db::store_settings');
+    var settings = settingsRaw ? JSON.parse(settingsRaw) : null;
+    var schemeId = (settings && COLOR_SCHEME_FILLS[settings.colorScheme]) ? settings.colorScheme : null;
+    if(schemeId){
+      document.documentElement.setAttribute('data-scheme', schemeId);
+    }
+    // else: leave data-scheme unset — the plain :root block in style.css
+    // is the Deep Purple scheme, so no attribute at all already renders it.
+
+    // The browser-tab favicon is a baked-in <link> in every page's <head>
+    // (see head_top.html), colored to match the Deep Purple scheme's own
+    // --purple by default. Swapped here — before first paint, same as the
+    // data-scheme attribute above — so a visitor whose store is set to a
+    // non-default scheme never sees a flash of the wrong-colored tab icon.
+    var iconLink = document.querySelector('link[rel="icon"]');
+    if(iconLink){
+      var fill = schemeId ? COLOR_SCHEME_FILLS[schemeId] : '%2394168A';
+      iconLink.setAttribute('href', "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Crect width='34' height='34' rx='9' fill='" + fill + "'/%3E%3Ctext x='17' y='23' font-size='19' text-anchor='middle' fill='white'%3E%E2%97%86%3C/text%3E%3C/svg%3E");
+    }
+  }catch(e){ /* localStorage unavailable / bad JSON — default to Deep Purple */ }
+})();
+</script>
+</head>
+<body data-page="contact" data-page-title="Contact Us">
+<div id="appShell">
+<div class="promo-ribbon">🚚 <b>Free shipping</b> on every order<span class="sep">|</span>🔥 Storewide Clearance — <b>up to 60% off</b><span class="sep">|</span>↩️ 30-day easy returns</div>
+<header class="site">
+  <div class="topbar">
+    <div class="brand"><span class="mark">◆</span> <span class="store-name-text">Project2</span></div>
+    <nav class="main">
+      <a href="index.html" data-nav="home" class="magnetic">Showroom</a>
+      <a href="shop.html" data-nav="shop" class="magnetic">Shop All</a>
+      <a href="track-order.html" data-nav="track" class="magnetic">Track Order</a>
+      <a href="sell-with-us.html" data-nav="sellinfo" class="magnetic">Sell With Us</a>
+      <a href="contact.html" data-nav="contact" class="active magnetic">Contact Us</a>
+    </nav>
+    <div class="topbar-right">
+      <div class="topbar-actions" id="topbarActions"></div>
+      <button class="theme-toggle-btn" id="themeToggleBtn" type="button" aria-label="Switch theme" title="Switch light/dark theme">
+        <svg class="ttb-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="ttb-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </button>
+      <button class="hamburger-btn" id="hamburgerBtn" aria-label="Menu">☰</button>
+    </div>
+  </div>
+  <div class="header-search">
+    <div class="header-search-inner">
+      <input id="headerSearchInput" type="search" placeholder="Search fashion, tech, furniture, electronics & more…" aria-label="Search products">
+      <button id="headerSearchBtn" aria-label="Search">🔍</button>
+    </div>
+  </div>
+  <nav class="cat-nav-row" id="catNavRow" aria-label="Shop by department"></nav>
+  <div class="mobile-nav" id="mobileNav">
+    <a href="index.html" data-nav="home">Showroom</a>
+    <a href="shop.html" data-nav="shop">Shop All</a>
+    <a href="track-order.html" data-nav="track">Track Order</a>
+    <a href="sell-with-us.html" data-nav="sellinfo">Sell With Us</a>
+    <a href="contact.html" data-nav="contact" class="active">Contact Us</a>
+  </div>
+</header>
+
+<div class="view active" id="view-contact">
+  <section class="hero">
+    <div class="wrap" style="padding:56px 0;max-width:760px;">
+      <div class="eyebrow" style="color:var(--purple-200);">We're here to help</div>
+      <h1 style="font-size:34px;">Contact Us</h1>
+      <p style="max-width:560px;margin-top:12px;">Questions about an order, a seller account, or anything else — send us a message and our care team will get back to you.</p>
+    </div>
+  </section>
+  <section class="section wrap">
+    <div class="two-col">
+      <div>
+        <h3 style="margin-bottom:16px;">Send a message</h3>
+        <div class="msg-box" id="contactPageMsg"></div>
+        <div class="field"><label>Full name</label><input id="contactPageName"></div>
+        <div class="field"><label>Email</label><input id="contactPageEmail" type="email"></div>
+        <div class="field"><label>Message</label><textarea id="contactPageMessage" rows="5"></textarea></div>
+        <button class="btn btn-oak btn-block" id="contactPageSendBtn">Send message</button>
+      </div>
+      <div>
+        <h3 style="margin-bottom:16px;">Other ways to reach us</h3>
+        <div style="background:var(--bg-soft);border:1px solid var(--line);border-radius:12px;padding:20px;">
+          <p style="margin-bottom:14px;"><b style="display:block;font-size:13px;color:var(--accent);">Email</b><span style="color:var(--ink-soft);font-size:14px;">care@<span class="store-name-text" style="text-transform:lowercase;">project2</span>.com</span></p>
+          <p style="margin-bottom:14px;"><b style="display:block;font-size:13px;color:var(--accent);">Phone</b><span style="color:var(--ink-soft);font-size:14px;">+1 (800) 555-0142</span></p>
+          <p style="margin-bottom:14px;"><b style="display:block;font-size:13px;color:var(--accent);">Hours</b><span style="color:var(--ink-soft);font-size:14px;">Mon–Sat, 9am–6pm</span></p>
+          <p><b style="display:block;font-size:13px;color:var(--accent);">Live chat</b><span style="color:var(--ink-soft);font-size:14px;">Use the 💬 button in the corner of any page, or log in to chat directly with our team.</span></p>
+        </div>
+        <p class="hint" style="margin-top:14px;">Already have an order? <a href="track-order.html" data-nav="track" style="color:var(--accent);font-weight:600;">Track it here</a> for the fastest answer.</p>
+      </div>
+    </div>
+  </section>
+</div>
+<div class="modal-bg" id="supportModal">
+  <div class="modal">
+    <button class="modal-close" id="closeSupportModal">✕</button>
+    <h3>Care Center</h3>
+    <div class="sub">Reach Customer Care or Seller Care — we typically respond within a few hours.</div>
+    <div class="auth-tabs" style="margin-bottom:18px;">
+      <button data-caretab="customer" class="active">Customer Care</button>
+      <button data-caretab="seller">Seller Care</button>
+    </div>
+    <div class="msg-box" id="supportMsg"></div>
+    <div class="field"><label>Your name</label><input id="supName"></div>
+    <div class="field"><label>Email</label><input id="supEmail"></div>
+    <div class="field"><label>How can we help?</label><textarea id="supMessage" rows="4"></textarea></div>
+    <button class="btn btn-oak btn-block" id="supSendBtn">Send message</button>
+    <div class="hint" style="margin-top:14px;text-align:center;">Or log in to chat live from your dashboard.</div>
+  </div>
+</div>
+
+<!-- ============ ADD/EDIT PRODUCT MODAL (admin) ============ -->
+
+<button class="support-fab" id="supportFab" title="Care Center">💬</button>
+
+<footer class="site">
+  <div class="footer-glow footer-glow-a" aria-hidden="true"></div>
+  <div class="footer-glow footer-glow-b" aria-hidden="true"></div>
+  <div class="footer-glow footer-glow-c" aria-hidden="true"></div>
+  <div class="wrap footer-grid">
+    <div class="footer-col">
+      <span class="footer-mark" aria-hidden="true"><span class="footer-mark-face">◆</span></span>
+      <h4>About Our Store</h4>
+      <p style="font-size:13px;max-width:280px;">A wide marketplace connecting buyers with trusted independent sellers across fashion, tech, furniture, electronics, smart home, and virtual products. Our mission is to bring quality goods worth keeping to every category, at fair prices.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Shop Categories</h4>
+      <div id="footerCatLinks"></div>
+    </div>
+    <div class="footer-col">
+      <h4>Quick Links</h4>
+      <a href="index.html" data-nav="home">Home</a>
+      <a href="shop.html" data-nav="shop">All Products</a>
+      <a href="about.html" data-nav="about">About Us</a>
+      <a href="terms.html" data-nav="terms">Terms &amp; Conditions</a>
+    </div>
+    <div class="footer-col">
+      <h4>Contact Us</h4>
+      <div class="footer-contact-row"><span class="fc-ic">📍</span><span class="store-contact-address">4 Copley Place, Floor 7, Boston, MA 02116, USA</span></div>
+      <div class="footer-contact-row"><span class="fc-ic">📞</span><a class="store-contact-phone" href="tel:">+1 (617) 555-0142</a></div>
+      <div class="footer-contact-row"><span class="fc-ic">✉️</span><a class="store-contact-email" href="mailto:">support@project2.com</a></div>
+    </div>
+  </div>
+  <div class="wrap footer-bottom"> © <span class="store-name-text">Project2</span>.</div>
+</footer>
+
+</div><!-- /appShell -->
+
+<div id="cloudLoadingScreen" style="position:fixed;inset:0;background:var(--bg-soft);display:flex;align-items:center;justify-content:center;z-index:9999;font-family:'Inter',sans-serif;color:var(--ink-soft);font-size:14px;">
+  <div style="text-align:center;">
+    <div style="width:34px;height:34px;border:3px solid var(--line);border-top-color:var(--purple);border-radius:50%;margin:0 auto 14px;animation:cloudspin 0.8s linear infinite;"></div>
+    <div id="cloudLoadingText">Connecting to store…</div>
+  </div>
+</div>
+<style>@keyframes cloudspin{to{transform:rotate(360deg);}}</style>
+
+<!-- Fully static, zero-build, zero-account demo: everything lives in this browser's own
+     localStorage (see src/localdb.js). No npm install, no Firebase project, no server. -->
+<script src="src/localdb.js"></script>
+<script src="src/legacy-ui.js"></script>
+
+<!-- ============ 3D interaction layer: pointer-tilt on cards/panels/badges,
+     shallow-rotate scroll reveal on the storefront's top-level sections, and
+     a gentle cursor-parallax on the hero. Fully inert (no listeners at all)
+     for prefers-reduced-motion and touch/coarse-pointer visitors. ============ -->
+<script>
+(function(){
+  'use strict';
+  try{
+    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var fineHover = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+    /* ---- scroll reveal: every ordinary page's top-level section(s) + the
+       shared footer columns settle into place with a shallow 3D rotateX as
+       they scroll into view — not just the home page. Explicit allowlist of
+       view ids (rather than a blanket `.view.active > section`) deliberately
+       excludes the three dashboard pages (custdash/sellerdash/admindash):
+       their single top-level section can be far taller than the viewport
+       (long tables, many panels), so a percentage-of-total-height
+       intersection threshold might never be satisfied while scrolling
+       through it. Those three get their own display-toggle-driven 3D
+       entrance instead (see `.dash-panel.active` / `.dash-side` in
+       style.css) — safe because it doesn't depend on IntersectionObserver
+       at all.
+       Two separate observers, not one, because that same "never satisfies
+       the ratio" risk also applies — to a lesser degree — to any page whose
+       content length depends on real data rather than fixed copy: the shop
+       grid can hold the whole catalog, and cart/checkout/track render as
+       many line items / timeline steps as the data has. Those get
+       threshold:0 (fires the instant any part of the section enters view,
+       so it can't get starved by the section's own height); the fixed-
+       length pages (home's own sections, footer columns, and the rest of
+       the mostly-static pages) keep the original threshold:0.12 exactly as
+       shipped, so nothing about their already-tested feel changes. */
+    var revealTargetsFixed = document.querySelectorAll(
+      '#view-home > section, #view-product > section, #view-sellinfo > section, ' +
+      '#view-auth > section, #view-sellersuccess > section, #view-ordersuccess > section, ' +
+      '#view-about > section, #view-contact > section, #view-terms > section, ' +
+      '#view-privacy > section, footer.site .footer-grid > div'
+    );
+    var revealTargetsVariable = document.querySelectorAll(
+      '#view-shop > section, #view-cart > section, #view-checkout > section, #view-track > section'
+    );
+    function wireReveal(list, threshold){
+      list.forEach(function(el){ el.classList.add('reveal3d'); });
+      if(!list.length) return;
+      if(reduceMotion || !('IntersectionObserver' in window)){
+        list.forEach(function(el){ el.classList.add('in-view'); });
+        return;
+      }
+      var io = new IntersectionObserver(function(entries){
+        entries.forEach(function(entry){
+          if(entry.isIntersecting){
+            entry.target.classList.add('in-view');
+            io.unobserve(entry.target);
+          }
+        });
+      }, {threshold:threshold, rootMargin:'0px 0px -6% 0px'});
+      list.forEach(function(el){ io.observe(el); });
+    }
+    wireReveal(revealTargetsFixed, 0.12);
+    wireReveal(revealTargetsVariable, 0);
+
+    if(reduceMotion) return; // reduced-motion visitors get the static, inert version only
+
+    /* ---- pointer-tilt: cards/KPIs/badges/icons lean toward the cursor (mouse) or a
+       finger (touch) while pressed/hovered. Kept deliberately snappy — a short dedicated
+       transform transition while tracking, and a quick snap-back on release — so the
+       motion reads as fast and responsive rather than a slow drift catching up. Works on
+       both fine-pointer (hover) devices and touch/coarse-pointer ones (mobile/tablet),
+       just triggered differently: continuous pointermove vs. touchstart/touchmove/touchend. ---- */
+    var TILT_SELECTOR = '.card, .kpi, .footer-col, .promo-strip .item, .price-chip, .brand-card, .app-banner, .newsletter-banner, .leader-card, .testi-card, .deal-card, .order-card, .cat-card, .rail-card, .sel-card, .aco-card, .admin-cat-card, .wallet-stat-card, .trk-card, .traffic-chart-card';
+    var tiltEl = null, rafId = null, lastX = 0, lastY = 0, snapTimer = null;
+    function applyTilt(el, x, y){
+      var r = el.getBoundingClientRect();
+      if(!r.width || !r.height) return;
+      var px = (x - r.left) / r.width, py = (y - r.top) / r.height;
+      var rx = (0.5 - py) * 8, ry = (px - 0.5) * 10;
+      el.style.transition = 'transform .05s linear';
+      el.style.transform = 'perspective(900px) rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg) translateZ(6px)';
+    }
+    function clearTilt(){
+      if(!tiltEl) return;
+      var el = tiltEl; tiltEl = null;
+      el.style.transition = 'transform .16s cubic-bezier(.2,.8,.3,1.3)';
+      el.style.transform = '';
+      el.classList.remove('tilt-touch');
+      clearTimeout(snapTimer);
+      snapTimer = setTimeout(function(){ el.style.transition = ''; }, 180);
+    }
+    if(fineHover){
+      document.addEventListener('pointermove', function(e){
+        if(e.pointerType && e.pointerType !== 'mouse') return;
+        var el = e.target && e.target.closest ? e.target.closest(TILT_SELECTOR) : null;
+        if(el !== tiltEl){ clearTilt(); tiltEl = el; }
+        if(!tiltEl) return;
+        lastX = e.clientX; lastY = e.clientY;
+        if(rafId) return;
+        rafId = requestAnimationFrame(function(){ rafId = null; if(tiltEl) applyTilt(tiltEl, lastX, lastY); });
+      }, {passive:true});
+      document.addEventListener('scroll', clearTilt, {passive:true, capture:true});
+      window.addEventListener('blur', clearTilt);
+      document.addEventListener('mouseleave', clearTilt);
+    } else {
+      // Touch equivalent: a finger press tilts the card toward the touch point,
+      // tracks a small drag, and snaps back on release — same feel, tap-driven.
+      document.addEventListener('touchstart', function(e){
+        var t = e.touches && e.touches[0]; if(!t) return;
+        var el = e.target && e.target.closest ? e.target.closest(TILT_SELECTOR) : null;
+        if(!el) return;
+        tiltEl = el;
+        // `.tilt-touch` mirrors the desktop `:hover` enhanced-lift styles (gold
+        // shadow, extra elevation) via CSS since touch devices have no real
+        // hover state — see the #view-sellerdash .kpi / .card / .order-card /
+        // .deal-card rules that key off it.
+        el.classList.add('tilt-touch');
+        applyTilt(el, t.clientX, t.clientY);
+      }, {passive:true});
+      document.addEventListener('touchmove', function(e){
+        if(!tiltEl) return;
+        var t = e.touches && e.touches[0]; if(!t) return;
+        lastX = t.clientX; lastY = t.clientY;
+        if(rafId) return;
+        rafId = requestAnimationFrame(function(){ rafId = null; if(tiltEl) applyTilt(tiltEl, lastX, lastY); });
+      }, {passive:true});
+      document.addEventListener('touchend', clearTilt, {passive:true});
+      document.addEventListener('touchcancel', clearTilt, {passive:true});
+    }
+
+    /* ---- hero parallax: mountain skyline + product collage drift with the cursor
+       on fine-pointer devices, or gently with the page scroll position on touch
+       devices (no hover/cursor to track there) — either way the hero never sits
+       fully static. ---- */
+    var hero = document.querySelector('#view-home .hero');
+    var mtn = document.querySelector('#view-home .hero-mtn');
+    var visual = document.getElementById('heroVisual');
+    if(hero && fineHover){
+      hero.addEventListener('pointermove', function(e){
+        var r = hero.getBoundingClientRect();
+        var px = (e.clientX - r.left) / r.width - 0.5;
+        var py = (e.clientY - r.top) / r.height - 0.5;
+        if(mtn) mtn.style.transform = 'translate3d(' + (px * -12).toFixed(1) + 'px,' + (py * -7).toFixed(1) + 'px,0)';
+        if(visual) visual.style.transform = 'perspective(1400px) rotateY(' + (px * 7).toFixed(2) + 'deg) rotateX(' + (py * -7).toFixed(2) + 'deg)';
+      }, {passive:true});
+      hero.addEventListener('pointerleave', function(){
+        if(mtn) mtn.style.transform = '';
+        if(visual) visual.style.transform = '';
+      });
+    } else if(hero){
+      var scrollRaf = null;
+      window.addEventListener('scroll', function(){
+        if(scrollRaf) return;
+        scrollRaf = requestAnimationFrame(function(){
+          scrollRaf = null;
+          var r = hero.getBoundingClientRect();
+          if(r.bottom < 0 || r.top > window.innerHeight) return; // hero off-screen — skip the work
+          var progress = Math.max(-1, Math.min(1, (r.top) / Math.max(1, window.innerHeight)));
+          if(mtn) mtn.style.transform = 'translate3d(0,' + (progress * -10).toFixed(1) + 'px,0)';
+          if(visual) visual.style.transform = 'translate3d(0,' + (progress * -6).toFixed(1) + 'px,0)';
+        });
+      }, {passive:true});
+    }
+  }catch(err){ /* motion layer is decorative only — never let it block the store */ }
+})();
+</script>
+
+<!-- ============ Premium 3D system, part 2: header glass scroll-state,
+     magnetic buttons, staggered mobile menu, fly-to-cart, and dashboard
+     KPI count-up. Kept as its own script (rather than folded into the
+     block above) so each layer stays independently easy to find/adjust.
+     Same reduced-motion / fine-pointer gating conventions as above. ============ -->
+<script>
+(function(){
+  'use strict';
+  try{
+    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var fineHover = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+    /* ---- header: glass surface gains a shadow + tightens once the page
+       has scrolled past the promo ribbon, so it reads as "floating". ---- */
+    var headerEl = document.querySelector('header.site');
+    if(headerEl){
+      var setScrolled = function(){ headerEl.classList.toggle('hdr-scrolled', window.scrollY > 8); };
+      setScrolled();
+      window.addEventListener('scroll', setScrolled, {passive:true});
+    }
+
+    /* ---- mobile menu: each link gets a fixed stagger index once; the
+       CSS animation itself replays every time .show is (re)toggled on,
+       since that flips the element from display:none to flex. ---- */
+    document.querySelectorAll('.mobile-nav a').forEach(function(a, i){ a.style.setProperty('--mn-i', i); });
+
+    /* ---- magnetic buttons: header nav links + primary CTAs drift a few
+       px toward the cursor while hovered, snapping back on leave. Desktop
+       fine-pointer only — on touch this would just be a dead offset. ---- */
+    if(!reduceMotion && fineHover){
+      var magEl = null, magRaf = null, magX = 0, magY = 0;
+      var MAG_MAX = 7; // px — small, so it reads as "alive", not swimmy
+      function applyMagnet(el, x, y){
+        var r = el.getBoundingClientRect();
+        if(!r.width || !r.height) return;
+        var px = ((x - r.left) / r.width - 0.5) * 2, py = ((y - r.top) / r.height - 0.5) * 2;
+        el.style.transform = 'translate(' + (px*MAG_MAX).toFixed(1) + 'px,' + (py*MAG_MAX).toFixed(1) + 'px)';
+      }
+      function clearMagnet(){ if(!magEl) return; magEl.style.transform = ''; magEl = null; }
+      document.addEventListener('pointermove', function(e){
+        if(e.pointerType && e.pointerType !== 'mouse') return;
+        var el = e.target && e.target.closest ? e.target.closest('.magnetic') : null;
+        if(el !== magEl){ clearMagnet(); magEl = el; }
+        if(!magEl) return;
+        magX = e.clientX; magY = e.clientY;
+        if(magRaf) return;
+        magRaf = requestAnimationFrame(function(){ magRaf = null; if(magEl) applyMagnet(magEl, magX, magY); });
+      }, {passive:true});
+      document.addEventListener('scroll', clearMagnet, {passive:true, capture:true});
+      window.addEventListener('blur', clearMagnet);
+    }
+
+    /* ---- fly-to-cart: a fast, non-blocking clone travels from the
+       product's thumbnail to the header cart icon on Add to Cart, then
+       the cart badge pulses. Exposed globally so legacy-ui.js's
+       Add-to-Cart handler can call it before navigating to cart.html —
+       returns a Promise that resolves once the flourish is done (or
+       immediately, if reduced-motion / the needed elements aren't there). ---- */
+    window.__flyToCart = function(sourceEl){
+      return new Promise(function(resolve){
+        try{
+          var cartBtn = document.getElementById('cartBtnTop');
+          if(reduceMotion || !sourceEl || !cartBtn){ if(cartBtn) pulseCart(cartBtn); resolve(); return; }
+          var sr = sourceEl.getBoundingClientRect(), cr = cartBtn.getBoundingClientRect();
+          if(!sr.width || !sr.height){ pulseCart(cartBtn); resolve(); return; }
+          var ghost = document.createElement('div');
+          ghost.className = 'fly-cart-ghost';
+          ghost.textContent = '🪵';
+          var size = Math.min(sr.width, sr.height, 64);
+          ghost.style.width = size + 'px';
+          ghost.style.height = size + 'px';
+          ghost.style.left = (sr.left + sr.width/2 - size/2) + 'px';
+          ghost.style.top = (sr.top + sr.height/2 - size/2) + 'px';
+          document.body.appendChild(ghost);
+          requestAnimationFrame(function(){
+            requestAnimationFrame(function(){
+              var dx = (cr.left + cr.width/2) - (sr.left + sr.width/2);
+              var dy = (cr.top + cr.height/2) - (sr.top + sr.height/2);
+              ghost.style.transform = 'translate(' + dx.toFixed(0) + 'px,' + dy.toFixed(0) + 'px) scale(.15)';
+              ghost.style.opacity = '0.15';
+              ghost.style.width = '18px'; ghost.style.height = '18px';
+            });
+          });
+          setTimeout(function(){
+            ghost.remove();
+            pulseCart(cartBtn);
+            resolve();
+          }, 480);
+        }catch(e){ resolve(); }
+      });
+    };
+    function pulseCart(cartBtn){
+      cartBtn.classList.remove('cart-pulse'); void cartBtn.offsetWidth; cartBtn.classList.add('cart-pulse');
+    }
+
+    /* ---- dashboard KPI count-up: purely cosmetic — whenever a .kpi b /
+       .kpi-hero-item b element's number changes (first paint OR a later
+       re-render that does el.textContent = newValue), animates FROM the
+       last known value TO the new one, preserving any $/%/commas/★ text
+       around it. A MutationObserver drives this instead of a one-shot
+       scan: reassigning .textContent replaces an element's child text
+       node, which is itself a childList mutation with the KPI element as
+       the mutation target — so this also catches direct re-renders like
+       renderAdminDash()'s `el.textContent = sellers.length`, not just the
+       element's first insertion into the DOM. Each element remembers the
+       exact text it last wrote itself (__kpiLastWrittenText) so the
+       animation's own per-frame writes never re-trigger themselves. ---- */
+    if(!reduceMotion){
+      // #kpiStars (seller Overview → Rating tile) is excluded: it holds the
+      // colored ★★★★★ markup from starsHtml(), not a plain number. This
+      // animation reads el.textContent to find a number to count up, which
+      // flattens that markup to plain "★★★★★ 4.5" text and then writes it
+      // back via el.textContent — permanently destroying the gold/gray
+      // filled-vs-empty star styling (every star ends up looking the same
+      // color) the very first time the tile renders or re-renders.
+      var kpiSelector = '.kpi b:not(#kpiStars), .kpi-hero-item b';
+      var animateKpiEl = function(el, fromVal, toVal, before, after, hasComma, decimals){
+        if(el.__kpiRAF) cancelAnimationFrame(el.__kpiRAF);
+        var start = performance.now(), dur = 650;
+        function frame(now){
+          var t = Math.min(1, (now - start) / dur);
+          var eased = 1 - Math.pow(1 - t, 3);
+          var val = fromVal + (toVal - fromVal) * eased;
+          var formatted = decimals ? val.toFixed(decimals) : Math.round(val).toString();
+          if(hasComma){
+            var parts = formatted.split('.');
+            parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+            formatted = parts.join('.');
+          }
+          var finalText = before + formatted + after;
+          el.__kpiLastWrittenText = finalText;
+          el.textContent = finalText;
+          if(t < 1) el.__kpiRAF = requestAnimationFrame(frame);
+          else el.__kpiRAF = null;
+        }
+        el.__kpiRAF = requestAnimationFrame(frame);
+      };
+      var handleKpiEl = function(el){
+        var text = el.textContent || '';
+        if(el.__kpiLastWrittenText === text) return; // our own animation frame — ignore
+        var m = text.match(/[\d,]+\.?\d*/);
+        if(!m) return;
+        var raw = m[0], target = parseFloat(raw.replace(/,/g, ''));
+        if(!isFinite(target)) return;
+        var hasComma = raw.indexOf(',') !== -1;
+        var decimals = raw.indexOf('.') !== -1 ? (raw.split('.')[1] || '').length : 0;
+        var before = text.slice(0, m.index), after = text.slice(m.index + raw.length);
+        var fromVal = (typeof el.__kpiFrom === 'number') ? el.__kpiFrom : 0;
+        el.__kpiFrom = target;
+        if(fromVal === target){ el.__kpiLastWrittenText = text; return; }
+        animateKpiEl(el, fromVal, target, before, after, hasComma, decimals);
+      };
+      var scanKpis = function(root){
+        (root.querySelectorAll ? root.querySelectorAll(kpiSelector) : []).forEach(handleKpiEl);
+      };
+      scanKpis(document);
+      if('MutationObserver' in window){
+        new MutationObserver(function(mutations){
+          var touched = [];
+          var mark = function(el){ if(touched.indexOf(el) === -1) touched.push(el); };
+          mutations.forEach(function(m){
+            if(m.type !== 'childList') return;
+            var t = m.target;
+            if(t.nodeType === 1 && t.matches && t.matches(kpiSelector)) mark(t);
+            m.addedNodes && m.addedNodes.forEach(function(node){
+              if(node.nodeType !== 1) return;
+              if(node.matches && node.matches(kpiSelector)) mark(node);
+              if(node.querySelectorAll) node.querySelectorAll(kpiSelector).forEach(mark);
+            });
+          });
+          touched.forEach(handleKpiEl);
+        }).observe(document.body, {childList:true, subtree:true});
+      }
+    }
+  }catch(err){ /* motion layer is decorative only — never let it block the store */ }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<script>
+/* Applied as early as possible (before first paint) so there is no flash
+   of the wrong theme: read the saved choice from localStorage, or fall
+   back to the OS-level prefers-color-scheme, and stamp it on <html> right
+   away. A later explicit toggle click always overrides and persists. */
+(function(){
+  try{
+    var saved = localStorage.getItem('heritage_theme');
+    if(saved === 'light' || saved === 'dark'){
+      document.documentElement.setAttribute('data-theme', saved);
+    }
+    // else: leave data-theme unset — the @media(prefers-color-scheme) CSS
+    // block picks up the OS preference on its own with no JS needed.
+  }catch(e){ /* localStorage unavailable (private mode etc.) — default light */ }
+  // Store color SCHEME (one of 8 — Deep Purple / Wayfair Purple-Magenta /
+  // Coral Red / Ocean Teal / Forest Green / Midnight Navy / Sunset Amber /
+  // Rose Quartz) is an admin-wide setting, not a per-visitor
+  // preference — see setColorScheme() in src/legacy-ui.js, which is what
+  // actually writes this — so it's read straight out of the shared
+  // store_settings record (same 'hwm_db::' key namespace as
+  // src/localdb.js's S.get, duplicated here in plain JSON because that
+  // file hasn't loaded yet at this point in <head>) rather than from a
+  // visitor-specific key like heritage_theme above. Stamped here, before
+  // first paint, so there's no flash of the wrong scheme. This list is a
+  // literal duplicate of COLOR_SCHEMES in legacy-ui.js (same 4 ids + the
+  // same --purple/favicon-fill hexes from style.css's [data-scheme="..."]
+  // blocks) because CSS custom properties can't be read into an <svg> data
+  // URI, and this runs before legacy-ui.js/style.css's cascade is even
+  // parsed — see applyFavicon() in legacy-ui.js, the one other place this
+  // same list appears, for when admin changes the scheme live.
+  try{
+    var COLOR_SCHEME_FILLS = {
+      'wayfair':       '%237C3AED',
+      'coral-red':     '%23E1362B',
+      'ocean-teal':    '%230E8074',
+      'forest-green':  '%231B7A3D',
+      'midnight-navy': '%231D4E89',
+      'sunset-amber':  '%23C2790C',
+      'rose-quartz':   '%23C2255C'
+    };
+    var settingsRaw = localStorage.getItem('hwm_db::store_settings');
+    var settings = settingsRaw ? JSON.parse(settingsRaw) : null;
+    var schemeId = (settings && COLOR_SCHEME_FILLS[settings.colorScheme]) ? settings.colorScheme : null;
+    if(schemeId){
+      document.documentElement.setAttribute('data-scheme', schemeId);
+    }
+    // else: leave data-scheme unset — the plain :root block in style.css
+    // is the Deep Purple scheme, so no attribute at all already renders it.
+
+    // The browser-tab favicon is a baked-in <link> in every page's <head>
+    // (see head_top.html), colored to match the Deep Purple scheme's own
+    // --purple by default. Swapped here — before first paint, same as the
+    // data-scheme attribute above — so a visitor whose store is set to a
+    // non-default scheme never sees a flash of the wrong-colored tab icon.
+    var iconLink = document.querySelector('link[rel="icon"]');
+    if(iconLink){
+      var fill = schemeId ? COLOR_SCHEME_FILLS[schemeId] : '%2394168A';
+      iconLink.setAttribute('href', "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Crect width='34' height='34' rx='9' fill='" + fill + "'/%3E%3Ctext x='17' y='23' font-size='19' text-anchor='middle' fill='white'%3E%E2%97%86%3C/text%3E%3C/svg%3E");
+    }
+  }catch(e){ /* localStorage unavailable / bad JSON — default to Deep Purple */ }
+})();
+</script>
+</head>

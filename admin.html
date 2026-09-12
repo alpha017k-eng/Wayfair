@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel — Project2</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Crect width='34' height='34' rx='9' fill='%2394168A'/%3E%3Ctext x='17' y='23' font-size='19' text-anchor='middle' fill='white'%3E%E2%97%86%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="src/style.css">
+<script>
+/* Applied as early as possible (before first paint) so there is no flash
+   of the wrong theme: read the saved choice from localStorage, or fall
+   back to the OS-level prefers-color-scheme, and stamp it on <html> right
+   away. A later explicit toggle click always overrides and persists. */
+(function(){
+  try{
+    var saved = localStorage.getItem('heritage_theme');
+    if(saved === 'light' || saved === 'dark'){
+      document.documentElement.setAttribute('data-theme', saved);
+    }
+    // else: leave data-theme unset — the @media(prefers-color-scheme) CSS
+    // block picks up the OS preference on its own with no JS needed.
+  }catch(e){ /* localStorage unavailable (private mode etc.) — default light */ }
+  // Store color SCHEME (one of 8 — Deep Purple / Wayfair Purple-Magenta /
+  // Coral Red / Ocean Teal / Forest Green / Midnight Navy / Sunset Amber /
+  // Rose Quartz) is an admin-wide setting, not a per-visitor
+  // preference — see setColorScheme() in src/legacy-ui.js, which is what
+  // actually writes this — so it's read straight out of the shared
+  // store_settings record (same 'hwm_db::' key namespace as
+  // src/localdb.js's S.get, duplicated here in plain JSON because that
+  // file hasn't loaded yet at this point in <head>) rather than from a
+  // visitor-specific key like heritage_theme above. Stamped here, before
+  // first paint, so there's no flash of the wrong scheme. This list is a
+  // literal duplicate of COLOR_SCHEMES in legacy-ui.js (same 4 ids + the
+  // same --purple/favicon-fill hexes from style.css's [data-scheme="..."]
+  // blocks) because CSS custom properties can't be read into an <svg> data
+  // URI, and this runs before legacy-ui.js/style.css's cascade is even
+  // parsed — see applyFavicon() in legacy-ui.js, the one other place this
+  // same list appears, for when admin changes the scheme live.
+  try{
+    var COLOR_SCHEME_FILLS = {
+      'wayfair':       '%237C3AED',
+      'coral-red':     '%23E1362B',
+      'ocean-teal':    '%230E8074',
+      'forest-green':  '%231B7A3D',
+      'midnight-navy': '%231D4E89',
+      'sunset-amber':  '%23C2790C',
+      'rose-quartz':   '%23C2255C'
+    };
+    var settingsRaw = localStorage.getItem('hwm_db::store_settings');
+    var settings = settingsRaw ? JSON.parse(settingsRaw) : null;
+    var schemeId = (settings && COLOR_SCHEME_FILLS[settings.colorScheme]) ? settings.colorScheme : null;
+    if(schemeId){
+      document.documentElement.setAttribute('data-scheme', schemeId);
+    }
+    // else: leave data-scheme unset — the plain :root block in style.css
+    // is the Deep Purple scheme, so no attribute at all already renders it.
+
+    // The browser-tab favicon is a baked-in <link> in every page's <head>
+    // (see head_top.html), colored to match the Deep Purple scheme's own
+    // --purple by default. Swapped here — before first paint, same as the
+    // data-scheme attribute above — so a visitor whose store is set to a
+    // non-default scheme never sees a flash of the wrong-colored tab icon.
+    var iconLink = document.querySelector('link[rel="icon"]');
+    if(iconLink){
+      var fill = schemeId ? COLOR_SCHEME_FILLS[schemeId] : '%2394168A';
+      iconLink.setAttribute('href', "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Crect width='34' height='34' rx='9' fill='" + fill + "'/%3E%3Ctext x='17' y='23' font-size='19' text-anchor='middle' fill='white'%3E%E2%97%86%3C/text%3E%3C/svg%3E");
+    }
+  }catch(e){ /* localStorage unavailable / bad JSON — default to Deep Purple */ }
+})();
+</script>
+</head>
+<body data-page="admindash" data-page-title="Admin Panel">
+<div class="admin-gate" id="adminGate" style="display:none;">
+  <button class="theme-toggle-btn" id="themeToggleBtnGate" type="button" aria-label="Switch theme" title="Switch light/dark theme">
+    <svg class="ttb-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    <svg class="ttb-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+  </button>
+  <div class="box">
+    <div class="mark2">◆</div>
+    <h2 style="margin-bottom:4px;" class="store-name-text">Project2</h2>
+    <div class="sub" id="gateSubtitle" style="color:var(--ink-soft);font-size:13px;margin-bottom:22px;">Admin control panel access</div>
+    <div class="msg-box" id="gateMsg"></div>
+
+    <!-- Shown once admin_creds already exists -->
+    <div id="gateLoginBox">
+      <div class="field"><label>Username</label><input id="gateUser" autocomplete="username"></div>
+      <div class="field"><label>Password</label><input id="gatePass" type="password" autocomplete="current-password"></div>
+      <button class="btn btn-oak btn-block" id="gateLoginBtn">Log in to admin panel</button>
+    </div>
+
+    <!-- Shown exactly once, the first time anyone opens #admin on a fresh store with
+         no admin_creds yet — there is no shipped default admin password anymore, so
+         whoever gets here first chooses the real one. -->
+    <div id="gateSetupBox" style="display:none;">
+      <div class="hint" style="margin-bottom:14px;">No admin account exists on this store yet — set one up now. Whoever completes this form becomes the admin, so do this yourself before sharing the link.</div>
+      <div class="field"><label>Choose a username</label><input id="gateSetupUser" autocomplete="username" value="admin"></div>
+      <div class="field"><label>Choose a password (min 8 characters)</label><input id="gateSetupPass" type="password" autocomplete="new-password"></div>
+      <div class="field"><label>Confirm password</label><input id="gateSetupPass2" type="password" autocomplete="new-password"></div>
+      <button class="btn btn-oak btn-block" id="gateSetupBtn">Create admin account</button>
+    </div>
+  </div>
+</div>
+
+<div id="appShell">
+<div class="promo-ribbon">🚚 <b>Free shipping</b> on every order<span class="sep">|</span>🔥 Storewide Clearance — <b>up to 60% off</b><span class="sep">|</span>↩️ 30-day easy returns</div>
+<header class="site">
+  <div class="topbar">
+    <div class="brand"><span class="mark">◆</span> <span class="store-name-text">Project2</span></div>
+    <nav class="main">
+      <a href="index.html" data-nav="home" class="magnetic">Showroom</a>
+      <a href="shop.html" data-nav="shop" class="magnetic">Shop All</a>
+      <a href="track-order.html" data-nav="track" class="magnetic">Track Order</a>
+      <a href="sell-with-us.html" data-nav="sellinfo" class="magnetic">Sell With Us</a>
+      <a href="contact.html" data-nav="contact" class="magnetic">Contact Us</a>
+    </nav>
+    <div class="topbar-right">
+      <div class="topbar-actions" id="topbarActions"></div>
+      <button class="theme-toggle-btn" id="themeToggleBtn" type="button" aria-label="Switch theme" title="Switch light/dark theme">
+        <svg class="ttb-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="ttb-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </button>
+      <button class="hamburger-btn" id="hamburgerBtn" aria-label="Menu">☰</button>
+    </div>
+  </div>
+  <div class="header-search">
+    <div class="header-search-inner">
+      <input id="headerSearchInput" type="search" placeholder="Search fashion, tech, furniture, electronics & more…" aria-label="Search products">
+      <button id="headerSearchBtn" aria-label="Search">🔍</button>
+    </div>
+  </div>
+  <nav class="cat-nav-row" id="catNavRow" aria-label="Shop by department"></nav>
+  <div class="mobile-nav" id="mobileNav">
+    <a href="index.html" data-nav="home">Showroom</a>
+    <a href="shop.html" data-nav="shop">Shop All</a>
+    <a href="track-order.html" data-nav="track">Track Order</a>
+    <a href="sell-with-us.html" data-nav="sellinfo">Sell With Us</a>
+    <a href="contact.html" data-nav="contact">Contact Us</a>
+  </div>
+</header>
+
+<div class="view active" id="view-admindash">
+  <section class="section wrap">
+    <div class="dash">
+      <div class="dash-nav-backdrop" id="adminNavBackdrop"></div>
+      <div class="dash-side">
+        <div class="who"><b>Admin</b><span>Control panel</span></div>
+        <div class="dash-nav" id="adminNav">
+          <a data-panel="adminOverview" data-label="Overview" class="active"><span class="nav-ic">📊</span> Overview</a>
+          <a data-panel="adminSellers" data-label="Sellers"><span class="nav-ic">🧑‍💼</span> Sellers<span id="admSellersUnreadDot"></span></a>
+          <a data-panel="adminCustomers" data-label="Customers"><span class="nav-ic">🧑‍🤝‍🧑</span> Customers</a>
+          <a data-panel="adminProducts" data-label="Products"><span class="nav-ic">🪵</span> Products</a>
+          <a data-panel="adminCategories" data-label="Categories"><span class="nav-ic">🗂️</span> Categories</a>
+          <a data-panel="adminOrders" data-label="Orders"><span class="nav-ic">📦</span> Orders</a>
+          <a data-panel="adminPayouts" data-label="Payouts"><span class="nav-ic">💰</span> Payouts</a>
+          <a data-panel="adminWithdrawals" data-label="Withdrawals"><span class="nav-ic">🏧</span> Withdrawals</a>
+          <a data-panel="adminReferrals" data-label="Referrals"><span class="nav-ic">🔗</span> Referrals</a>
+          <a data-panel="adminSupportSeller" data-label="Seller Support"><span class="nav-ic">💼</span> Seller Support<span id="admSellerSupportUnreadDot"></span></a>
+          <a data-panel="adminSupportCustomer" data-label="Customer Support"><span class="nav-ic">🎧</span> Customer Support<span id="admCustomerSupportUnreadDot"></span></a>
+          <a data-panel="adminSettings" data-label="Settings"><span class="nav-ic">⚙️</span> Settings</a>
+        </div>
+        <div class="dash-nav-foot"><a href="#" class="dash-logout-link" data-drawer-logout="1"><span class="nav-ic">🚪</span> Log out</a></div>
+      </div>
+      <div class="dash-main">
+        <div class="dash-mobile-topbar" id="adminMobileBar">
+          <button class="dmt-btn" id="adminPanelPrevBtn" aria-label="Previous" type="button">←</button>
+          <div class="dmt-title" id="adminPanelTitle">Overview</div>
+          <button class="dmt-btn" id="adminPanelNextBtn" aria-label="Next" type="button">→</button>
+        </div>
+        <div class="dash-panel active" id="panel-adminOverview">
+          <div class="dash-alert-banner danger" id="adminLoginWarnBanner" style="display:none;">
+            <span class="dab-tag">Security</span>
+            <div class="dab-main">
+              <b id="adminLoginWarnText">Failed admin login attempt</b>
+              <span id="adminLoginWarnSub">A device tried to log in to the admin panel.</span>
+            </div>
+            <button class="dab-dismiss" id="adminLoginWarnDismissBtn" type="button">Dismiss</button>
+          </div>
+          <div class="dash-alert-banner" id="adminPendingBanner" style="display:none;">
+            <span class="dab-tag">Needs attention</span>
+            <div class="dab-main">
+              <b id="adminPendingBannerText">0 sellers awaiting approval</b>
+              <span>Review documents and verify or reject new seller applications.</span>
+            </div>
+            <button class="dab-cta" id="adminPendingBannerBtn" type="button">Review sellers →</button>
+          </div>
+          <div class="kpi-row">
+            <div class="kpi"><div class="kpi-top"><span class="kpi-ic">👥</span><span>Sellers total</span></div><b id="admKpiSellers">0</b></div>
+            <div class="kpi"><div class="kpi-top"><span class="kpi-ic">🧑‍🤝‍🧑</span><span>Customers total</span></div><b id="admKpiCustomers">0</b></div>
+            <div class="kpi"><div class="kpi-top"><span class="kpi-ic">⏳</span><span>Pending verification</span></div><b id="admKpiPending">0</b></div>
+            <div class="kpi"><div class="kpi-top"><span class="kpi-ic">📦</span><span>Products live</span></div><b id="admKpiProducts">0</b></div>
+            <div class="kpi"><div class="kpi-top"><span class="kpi-ic">🧾</span><span>Orders total</span></div><b id="admKpiOrders">0</b></div>
+          </div>
+          <h3 style="margin-bottom:14px;">Orders at a glance</h3>
+          <div id="adminStatusDonut"></div>
+          <h3 style="margin-bottom:14px;">Order pipeline</h3>
+          <div id="adminStatusChart" style="margin-bottom:28px;"></div>
+          <h3 style="margin-bottom:14px;">Top performers</h3>
+          <div class="leader-cols" style="margin-bottom:28px;">
+            <div>
+              <div class="hint" style="margin-bottom:8px;">Good sellers — highest rating &amp; completed orders</div>
+              <div id="admTopSellers"></div>
+            </div>
+            <div>
+              <div class="hint" style="margin-bottom:8px;">Good orders — highest value completed orders</div>
+              <div id="admTopOrders"></div>
+            </div>
+          </div>
+          <h3 style="margin-bottom:14px;">Orders awaiting assignment</h3>
+          <div id="admUnassignedOrders"></div>
+        </div>
+        <div class="dash-panel" id="panel-adminSellers">
+          <div class="section-head"><h3>Seller accounts</h3></div>
+          <div id="admSellersTable"></div>
+        </div>
+        <div class="dash-panel" id="panel-adminCustomers">
+          <div class="section-head"><h3>Buyer accounts</h3></div>
+          <div class="field" style="max-width:340px;margin-bottom:14px;"><label>Search customers</label><input id="admCustomerSearch" placeholder="Filter by name or email…"></div>
+          <div id="admCustomersTable"></div>
+        </div>
+        <div class="dash-panel" id="panel-adminProducts">
+          <div class="section-head"><h3>All products</h3><div style="display:flex;gap:8px;"><button class="btn btn-outline btn-sm" id="bulkImportBtn">⬆ Bulk import</button><button class="btn btn-oak btn-sm" id="addProductBtn">+ Add product</button></div></div>
+          <p class="hint" style="margin-bottom:14px;">Products are added to the shared warehouse. Sellers choose which ones they can fulfill.</p>
+          <div id="admProductsTable"></div>
+        </div>
+        <div class="dash-panel" id="panel-adminCategories">
+          <div class="section-head"><h3>Main &amp; sub categories</h3><div style="display:flex;gap:8px;"><button type="button" class="btn btn-outline btn-sm" id="admResetCategoriesBtn">↺ Reset to defaults</button><button type="button" class="btn btn-outline btn-sm" id="admAddCategoryBtn">+ Add main category</button></div></div>
+          <p class="hint" style="margin-bottom:16px;">Build the department structure shoppers browse everywhere — the header nav, footer, shop filters, and the "Category" dropdown when adding a product. Each main category (like Fashion) holds a few subcategories (like Men's Fashion, Women's Fashion). A subcategory with products in it can't be removed until those products are reassigned or deleted from Products.</p>
+          <div class="msg-box" id="categoriesSettingsMsg"></div>
+          <div id="admCategoriesForm"></div>
+          <button class="btn btn-oak btn-block" id="admSaveCategoriesBtn" style="margin-top:6px;">Save categories</button>
+        </div>
+        <div class="dash-panel" id="panel-adminOrders">
+          <div class="section-head"><h3>All orders</h3></div>
+          <div style="border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:20px;background:var(--bg-soft);">
+            <h4 style="margin-bottom:6px;">Quick-assign an existing order</h4>
+            <p class="hint" style="margin-bottom:14px;">Pick an unassigned order, pick a seller by their login email, and send it straight to them — same as recharging a wallet.</p>
+            <div class="field-row" style="align-items:flex-end;">
+              <div class="field"><label>Order</label><select id="admQuickAssignOrderSelect"><option value="">Select an unassigned order…</option></select></div>
+              <div class="field"><label>Seller (by email)</label><select id="admQuickAssignSellerSelect"><option value="">Select seller by email…</option></select></div>
+              <div class="field" style="flex:0 0 auto;"><button class="btn btn-oak" id="admQuickAssignBtn">→ Assign order</button></div>
+            </div>
+            <div class="msg-box" id="admQuickAssignMsg"></div>
+          </div>
+
+          <div style="border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:20px;background:var(--bg-soft);">
+            <h4 style="margin-bottom:6px;">① Create a new order</h4>
+            <p class="hint" style="margin-bottom:14px;">For orders taken outside the site (phone, WhatsApp, in person) — same as a customer placing an order themselves. Pick products and add whatever delivery details you have, then create it. It's created unassigned, exactly like a real customer order; use "Quick-assign an existing order" above to send it to a seller next.</p>
+
+            <div class="field"><label>Search products</label><input id="admCreateOrderSearch" placeholder="Filter by product name…"></div>
+            <div class="field"><label>Price range</label><div id="admCreateOrderPriceChips" class="pf-chip-row"></div></div>
+            <div id="admCreateOrderProductsTable" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;align-content:start;max-height:440px;overflow-y:auto;border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:16px;"></div>
+            <div class="msg-box" id="admCreateOrderSelectionMsg"></div>
+
+            <h4 style="margin:18px 0 6px;">Delivery details <span style="font-weight:400;color:var(--ink-soft);font-size:12.5px;">(optional)</span></h4>
+            <p class="hint" style="margin-bottom:12px;">Buyer name, country and phone number are intentionally not collected here — the seller only ever needs to trace this order by its order number, not a customer identity.</p>
+            <div class="field-row">
+              <div class="field"><label>City</label><input id="acoCity"></div>
+              <div class="field"><label>Delivery address</label><input id="acoAddress"></div>
+            </div>
+
+            <div class="msg-box" id="admCreateOrderMsg"></div>
+            <button class="btn btn-oak btn-block" id="admCreateOrderBtn" style="margin-top:6px;">Create order</button>
+          </div>
+
+          <div id="admOrdersTable"></div>
+        </div>
+        <div class="dash-panel" id="panel-adminPayouts">
+          <div class="section-head"><h3>Seller payouts</h3></div>
+
+          <!-- One seller-management card: pick a seller once, then recharge/deduct
+               their wallet and/or update their credit score & rating — all from
+               the same selection, instead of three separate pickers. -->
+          <div class="payout-manager">
+            <div class="pm-block">
+              <label class="pm-label" for="admPayoutSellerSelect">Select Seller</label>
+              <select id="admPayoutSellerSelect" class="pm-select"><option value="">Select seller by email…</option></select>
+            </div>
+
+            <div class="pm-block">
+              <label class="pm-label" for="admRechargeAmt">Recharge or deduct money</label>
+              <input type="number" min="1" step="1" id="admRechargeAmt" class="pm-amount" placeholder="Enter amount">
+              <div class="pm-wallet-actions">
+                <div class="pm-circle-wrap">
+                  <button class="pm-circle-btn pm-recharge" id="admRechargeBtn" title="Recharge wallet" aria-label="Recharge wallet"><span>+</span></button>
+                  <span class="pm-circle-label">Recharge</span>
+                </div>
+                <div class="pm-circle-wrap">
+                  <button class="pm-circle-btn pm-deduct" id="admDeductBtn" title="Deduct wallet" aria-label="Deduct wallet"><span>&minus;</span></button>
+                  <span class="pm-circle-label">Deduct</span>
+                </div>
+              </div>
+              <div class="msg-box" id="admRechargeMsg"></div>
+            </div>
+
+            <div class="pm-block pm-score-row">
+              <div class="pm-field">
+                <label class="pm-label" for="admScoreCreditInput">Credit Score</label>
+                <input type="number" min="0" max="1000" step="1" id="admScoreCreditInput" class="pm-score-input" placeholder="0–1000">
+              </div>
+              <div class="pm-field">
+                <label class="pm-label" for="admScoreRatingInput">Rating</label>
+                <input type="number" min="0" max="5" step="0.1" id="admScoreRatingInput" class="pm-score-input" placeholder="0–5">
+              </div>
+            </div>
+
+            <button class="pm-save-btn" id="admScoreSaveBtn">Save Changes</button>
+            <p class="hint" style="margin:10px 0 0;">Credit score &amp; rating are read-only everywhere else — this is the only place to change them.</p>
+            <div class="msg-box" id="admScoreMsg"></div>
+          </div>
+
+          <div style="border-top:1px solid var(--line);margin-top:30px;padding-top:20px;">
+            <div class="section-head"><h3>Payout queue</h3></div>
+            <p class="hint" style="margin-bottom:14px;">Completed orders show here once ready to credit. Crediting adds the order's actual amount + seller's profit share to that seller's active wallet.</p>
+            <div id="admPayoutsTable"></div>
+          </div>
+        </div>
+        <div class="dash-panel" id="panel-adminWithdrawals">
+          <div class="section-head"><h3>Withdrawal requests</h3></div>
+          <p class="hint" style="margin-bottom:14px;">Approve a request to move it out of the seller's available balance and mark it paid.</p>
+          <div id="admWithdrawalsTable"></div>
+        </div>
+        <div class="dash-panel" id="panel-adminReferrals">
+          <div class="section-head"><h3>Referral codes</h3></div>
+          <p class="hint" style="margin-bottom:14px;">Sellers must enter a valid referral code at signup, or pay a $3,500 registration fee instead. The three standing partner codes (34902, 48189, 19289) can be reused by multiple sellers. You can also generate one-time codes here to hand out to individual partners.</p>
+          <div class="field-row" style="align-items:flex-end;">
+            <div class="field"><label>Custom code <span style="font-weight:400;color:var(--ink-soft);">(optional — leave blank to auto-generate)</span></label><input id="refCustomCode"></div>
+            <div class="field" style="flex:0 0 auto;"><button class="btn btn-oak" id="refGenerateBtn">+ Generate code</button></div>
+          </div>
+          <div id="admReferralsTable"></div>
+          <div class="section-head" style="margin-top:26px;"><h3>Which client used which code</h3></div>
+          <p class="hint" style="margin-bottom:14px;">Every seller who signed up with a referral code, newest first.</p>
+          <div id="admReferralUsageTable"></div>
+          <div class="section-head" style="margin-top:34px;"><h3>Registration fee coupons</h3></div>
+          <p class="hint" style="margin-bottom:14px;">Sellers who pay the $3,500 no-referral registration fee can enter a coupon code for a discount. Set whatever percentage you like and generate and manage codes here.</p>
+          <div class="field-row" style="align-items:flex-end;">
+            <div class="field"><label>Custom code <span style="font-weight:400;color:var(--ink-soft);">(optional — leave blank to auto-generate)</span></label><input id="couponCustomCode"></div>
+            <div class="field" style="max-width:160px;"><label>Discount %</label>
+              <input type="number" id="couponDiscountPct" min="1" max="100" step="1" value="10" placeholder="e.g. 10">
+            </div>
+            <div class="field" style="flex:0 0 auto;"><button class="btn btn-oak" id="couponGenerateBtn">+ Generate coupon</button></div>
+          </div>
+          <div id="admCouponsTable"></div>
+        </div>
+        <div class="dash-panel" id="panel-adminSupportSeller">
+          <div class="section-head"><h3>Seller support</h3></div>
+          <p class="hint" style="margin-bottom:14px;">Conversations with your verified sellers — onboarding questions, order issues, payout help.</p>
+          <div class="two-col messages-layout">
+            <div class="thread-list" id="admThreadListSeller"></div>
+            <div class="chat-pane" id="admChatPaneSeller"><div class="empty"><div class="ic">💬</div>Select a conversation on the left.</div></div>
+            <div class="drafts-panel">
+              <div class="drafts-head"><b>Saved replies</b><button class="btn btn-sm btn-oak" id="draftAddBtnSeller">+ New</button></div>
+              <div id="admDraftsListSeller"></div>
+            </div>
+          </div>
+        </div>
+        <div class="dash-panel" id="panel-adminSupportCustomer">
+          <div class="section-head"><h3>Customer support</h3></div>
+          <p class="hint" style="margin-bottom:14px;">Conversations with shoppers — order questions, delivery help, returns.</p>
+          <div class="two-col messages-layout">
+            <div class="thread-list" id="admThreadListCustomer"></div>
+            <div class="chat-pane" id="admChatPaneCustomer"><div class="empty"><div class="ic">💬</div>Select a conversation on the left.</div></div>
+            <div class="drafts-panel">
+              <div class="drafts-head"><b>Saved replies</b><button class="btn btn-sm btn-oak" id="draftAddBtnCustomer">+ New</button></div>
+              <div id="admDraftsListCustomer"></div>
+            </div>
+          </div>
+          <div class="section-head" style="margin-top:30px;"><h3>Contact form submissions</h3></div>
+          <p class="hint" style="margin-bottom:14px;">Messages sent from the site's Contact Us page and quick support tickets.</p>
+          <div id="admContactRequests"></div>
+        </div>
+        <div class="dash-panel" id="panel-adminSettings">
+          <h3 style="margin-bottom:16px;">Store settings</h3>
+          <div class="msg-box" id="storeSettingsMsg"></div>
+          <div class="field"><label>Store color theme <span style="font-weight:400;color:var(--ink-soft);">(the store's overall brand color — applies everywhere, in admin, seller and customer panels, for every visitor; each theme has its own light and dark mode, which visitors still switch themselves)</span></label>
+            <div class="scheme-radio-group" id="admColorSchemeGroup">
+              <label class="scheme-radio-option" data-scheme-option="deep-purple">
+                <input type="radio" name="admColorScheme" value="deep-purple" checked>
+                <span class="scheme-swatch" style="background:#94168A;"></span>
+                <span class="scheme-radio-name">Deep Purple<br><span style="font-weight:400;color:var(--ink-soft);">(default)</span></span>
+              </label>
+              <label class="scheme-radio-option" data-scheme-option="wayfair">
+                <input type="radio" name="admColorScheme" value="wayfair">
+                <span class="scheme-swatch" style="background:#7C3AED;"></span>
+                <span class="scheme-radio-name">Wayfair<br><span style="font-weight:400;color:var(--ink-soft);">Purple/Magenta</span></span>
+              </label>
+              <label class="scheme-radio-option" data-scheme-option="coral-red">
+                <input type="radio" name="admColorScheme" value="coral-red">
+                <span class="scheme-swatch" style="background:#E1362B;"></span>
+                <span class="scheme-radio-name">Coral Red</span>
+              </label>
+              <label class="scheme-radio-option" data-scheme-option="ocean-teal">
+                <input type="radio" name="admColorScheme" value="ocean-teal">
+                <span class="scheme-swatch" style="background:#0E8074;"></span>
+                <span class="scheme-radio-name">Ocean Teal</span>
+              </label>
+              <label class="scheme-radio-option" data-scheme-option="forest-green">
+                <input type="radio" name="admColorScheme" value="forest-green">
+                <span class="scheme-swatch" style="background:#1B7A3D;"></span>
+                <span class="scheme-radio-name">Forest Green</span>
+              </label>
+              <label class="scheme-radio-option" data-scheme-option="midnight-navy">
+                <input type="radio" name="admColorScheme" value="midnight-navy">
+                <span class="scheme-swatch" style="background:#1D4E89;"></span>
+                <span class="scheme-radio-name">Midnight Navy</span>
+              </label>
+              <label class="scheme-radio-option" data-scheme-option="sunset-amber">
+                <input type="radio" name="admColorScheme" value="sunset-amber">
+                <span class="scheme-swatch" style="background:#C2790C;"></span>
+                <span class="scheme-radio-name">Sunset Amber</span>
+              </label>
+              <label class="scheme-radio-option" data-scheme-option="rose-quartz">
+                <input type="radio" name="admColorScheme" value="rose-quartz">
+                <span class="scheme-swatch" style="background:#C2255C;"></span>
+                <span class="scheme-radio-name">Rose Quartz</span>
+              </label>
+            </div>
+          </div>
+          <button class="btn btn-oak" id="admSaveColorSchemeBtn" style="margin-bottom:30px;">Save Changes</button>
+
+          <div class="field"><label>Store name <span style="font-weight:400;color:var(--ink-soft);">(shown in the header, footer, admin login, and browser tab everywhere in the store)</span></label><input id="admStoreName"></div>
+          <button class="btn btn-oak" id="admSaveStoreNameBtn" style="margin-bottom:30px;">Save store name</button>
+
+          <h3 style="margin-bottom:6px;border-top:1px solid var(--line);padding-top:26px;">Auto-reply message</h3>
+          <p class="hint" style="margin-bottom:16px;">Sent automatically as "Support Team" the first time a seller or customer ever opens a brand-new Support chat — the same message either way. Use <code>{firstName}</code> if you want it filled in automatically for each person.</p>
+          <div class="msg-box" id="autoMsgSettingsMsg"></div>
+          <div class="field"><label>Auto-reply message</label><textarea id="admAutoMsg" rows="2" maxlength="300"></textarea></div>
+          <div style="margin-bottom:30px;display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn btn-oak" id="admSaveAutoMsgBtn">Save auto-reply message</button>
+            <button type="button" class="btn btn-outline" id="admResetAutoMsgBtn">Reset to default</button>
+          </div>
+
+          <h3 style="margin-bottom:6px;border-top:1px solid var(--line);padding-top:26px;">Frozen store message</h3>
+          <p class="hint" style="margin-bottom:16px;">Shown instead of the full dashboard to any seller whose store you freeze (see "Freeze store" on a seller's detail panel) — they see only this message and a WhatsApp button, with no other option in their dashboard.</p>
+          <div class="msg-box" id="frozenMsgSettingsMsg"></div>
+          <div class="field"><label>Message shown to a frozen seller</label><textarea id="admFrozenMsg" rows="2" maxlength="300"></textarea></div>
+          <div class="field"><label>WhatsApp number <span style="font-weight:400;color:var(--ink-soft);">(country code + number, digits only — powers the WhatsApp button the frozen seller sees)</span></label><input id="admFrozenWhatsapp" placeholder="15795512721"></div>
+          <div style="margin-bottom:30px;display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn btn-oak" id="admSaveFrozenMsgBtn">Save frozen store message</button>
+            <button type="button" class="btn btn-outline" id="admResetFrozenMsgBtn">Reset to default</button>
+          </div>
+
+          <h3 style="margin-bottom:6px;border-top:1px solid var(--line);padding-top:26px;">Featured Brands</h3>
+          <p class="hint" style="margin-bottom:16px;">Shown as a scrollable row on the home page. Give each card a name and either paste a logo image link or upload a picture — leave the logo blank to fall back to a bold colored wordmark instead.</p>
+          <div class="msg-box" id="brandsSettingsMsg"></div>
+          <div id="admBrandsForm"></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:30px;">
+            <button type="button" class="btn btn-outline" id="admAddBrandBtn">+ Add brand card</button>
+            <button class="btn btn-oak" id="admSaveBrandsBtn">Save Featured Brands</button>
+          </div>
+
+          <h3 style="margin-bottom:6px;border-top:1px solid var(--line);padding-top:26px;">Seller boost deals</h3>
+          <p class="hint" style="margin-bottom:16px;">Shown as three cards on every seller's dashboard overview — use them to promote whatever increases profitable orders right now (bundles, fast fulfillment, featured products, seasonal pushes, etc).</p>
+          <div class="msg-box" id="dealsSettingsMsg"></div>
+          <div id="admDealsForm"></div>
+          <button class="btn btn-oak" id="admSaveDealsBtn" style="margin-bottom:30px;">Save deals</button>
+
+          <h3 style="margin-bottom:16px;border-top:1px solid var(--line);padding-top:26px;">Admin account settings</h3>
+          <div class="msg-box" id="adminSettingsMsg"></div>
+          <div class="field-row">
+            <div class="field"><label>Username</label><input id="admNewUser"></div>
+            <div class="field"><label>Current password</label><input id="admCurPass" type="password"></div>
+          </div>
+          <div class="field"><label>New password <span style="font-weight:400;color:var(--ink-soft);">(leave blank to keep current)</span></label><input id="admNewPass" type="password"></div>
+          <button class="btn btn-oak" id="admSaveSettingsBtn" style="margin-bottom:30px;">Save changes</button>
+
+          <h3 style="margin-bottom:6px;border-top:1px solid var(--line);padding-top:26px;">Store contact info</h3>
+          <p class="hint" style="margin-bottom:16px;">Shown in the site footer on every page — storefront, seller panel, and admin panel alike.</p>
+          <div class="msg-box" id="storeContactMsg"></div>
+          <div class="field-row">
+            <div class="field"><label>Contact email</label><input id="admContactEmail" type="email" placeholder="support@yourstore.com"></div>
+            <div class="field"><label>Contact phone</label><input id="admContactPhone" type="tel" placeholder="+1 (555) 000-0000"></div>
+          </div>
+          <div class="field"><label>Store address / location</label><input id="admContactAddress" placeholder="123 Main St, Suite 4, City, State ZIP, Country"></div>
+          <button class="btn btn-oak" id="admSaveContactBtn">Save contact info</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <nav class="dash-bottom-tabs" id="adminBottomTabs">
+    <a href="#" data-panel="adminOverview" class="active"><span class="dbt-ic">📊</span>Overview</a>
+    <a href="#" data-panel="adminSellers"><span class="dbt-ic">🧑‍💼</span>Sellers<span class="dbt-dot" id="adminBtSellersDot"></span></a>
+    <a href="#" data-panel="adminOrders"><span class="dbt-ic">📦</span>Orders</a>
+    <a href="#" data-panel="adminSupportCustomer"><span class="dbt-ic">🎧</span>Support<span class="dbt-dot" id="adminBtSupportDot"></span></a>
+    <a href="#" data-panel="more"><span class="dbt-ic">☰</span>More</a>
+  </nav>
+</div>
+<div class="modal-bg" id="supportModal">
+  <div class="modal">
+    <button class="modal-close" id="closeSupportModal">✕</button>
+    <h3>Care Center</h3>
+    <div class="sub">Reach Customer Care or Seller Care — we typically respond within a few hours.</div>
+    <div class="auth-tabs" style="margin-bottom:18px;">
+      <button data-caretab="customer" class="active">Customer Care</button>
+      <button data-caretab="seller">Seller Care</button>
+    </div>
+    <div class="msg-box" id="supportMsg"></div>
+    <div class="field"><label>Your name</label><input id="supName"></div>
+    <div class="field"><label>Email</label><input id="supEmail"></div>
+    <div class="field"><label>How can we help?</label><textarea id="supMessage" rows="4"></textarea></div>
+    <button class="btn btn-oak btn-block" id="supSendBtn">Send message</button>
+    <div class="hint" style="margin-top:14px;text-align:center;">Or log in to chat live from your dashboard.</div>
+  </div>
+</div>
+
+<!-- ============ ADD/EDIT PRODUCT MODAL (admin) ============ -->
+
+<div class="modal-bg" id="productModal">
+  <div class="modal">
+    <button class="modal-close" id="closeProductModal">✕</button>
+    <h3 id="productModalTitle">Add product</h3>
+    <div class="sub">Products are added to the central warehouse and shown to customers immediately. Sellers choose which warehouse products they're able to provide.</div>
+    <input type="hidden" id="pmId">
+    <div class="field"><label>Product name</label><input id="pmName"></div>
+    <div class="field-row">
+      <div class="field"><label>Category</label><select id="pmCategory"></select></div>
+      <div class="field"><label>Icon (used if no photo)</label>
+        <select id="pmIcon">
+          <optgroup label="Furniture">
+            <option value="🪑">Chair 🪑</option><option value="🛋️">Sofa 🛋️</option><option value="🛏️">Bed 🛏️</option><option value="🪞">Wardrobe 🪞</option><option value="🍽️">Dining Table 🍽️</option><option value="📚">Bookshelf 📚</option><option value="🗄️">TV Unit 🗄️</option><option value="🪵">Coffee Table 🪵</option>
+          </optgroup>
+          <optgroup label="Fashion">
+            <option value="👕">T-Shirt 👕</option><option value="👗">Dress 👗</option><option value="👔">Shirt 👔</option><option value="👟">Shoes 👟</option><option value="👜">Bag 👜</option><option value="🧢">Cap 🧢</option>
+          </optgroup>
+          <optgroup label="Tech &amp; Electronics">
+            <option value="💻">Laptop 💻</option><option value="📱">Phone/Tablet 📱</option><option value="🎧">Headphones 🎧</option><option value="📷">Camera 📷</option><option value="⌚">Watch/Wearable ⌚</option><option value="🎮">Gaming 🎮</option><option value="🔌">Accessory 🔌</option>
+          </optgroup>
+          <optgroup label="Smart Home">
+            <option value="💡">Smart Light 💡</option><option value="📹">Camera/Security 📹</option><option value="🔊">Speaker 🔊</option><option value="🏠">Smart Home 🏠</option>
+          </optgroup>
+          <optgroup label="Virtual Products">
+            <option value="🔑">Software/License 🔑</option><option value="🎁">Gift Card 🎁</option><option value="🎓">Course 🎓</option><option value="🎟️">Digital Item 🎟️</option>
+          </optgroup>
+          <optgroup label="General">
+            <option value="🏷️">Tag/Other 🏷️</option><option value="📦">Package 📦</option>
+          </optgroup>
+        </select>
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Price ($)</label><input id="pmPrice" type="number"></div>
+      <div class="field"><label>Stock (warehouse units)</label><input id="pmStock" type="number"></div>
+    </div>
+    <div class="field"><label>Description</label><textarea id="pmDesc" rows="3"></textarea></div>
+    <div class="field-row">
+      <div class="field"><label>Upload product photo</label><input type="file" id="pmImageFile" accept="image/*"></div>
+      <div class="field"><label>Or paste photo link (URL)</label><input id="pmImageLink" placeholder="https://…"></div>
+    </div>
+    <div id="pmImagePreviewWrap" style="margin-bottom:14px;display:none;"><img id="pmImagePreview" class="id-thumb" style="max-width:140px;"></div>
+    <div class="msg-box" id="productMsg"></div>
+    <button class="btn btn-oak btn-block" id="pmSaveBtn">Save product</button>
+  </div>
+</div>
+
+<!-- ============ BULK IMPORT PRODUCTS MODAL (admin) ============
+     Two ways in: upload a real .csv file (parsed with a proper quoted-field
+     CSV parser — see parseCSVText() in legacy-ui.js), or paste rows directly
+     into the textarea. Both funnel through the exact same parse+import code
+     path, so uploading a file just fills the textarea for one last look
+     before anything is actually created. ============ -->
+<div class="modal-bg" id="bulkImportModal">
+  <div class="modal wide">
+    <button class="modal-close" id="closeBulkImportModal">✕</button>
+    <h3>Bulk import products</h3>
+    <div class="sub">Columns: <span class="mono">name,category,price,stock,image_url,description</span>. Category must match one of: <span class="mono" id="bulkCatList"></span>. Image URL and description are optional. A header row is detected automatically and skipped.</div>
+    <div class="bulk-import-actions">
+      <label class="btn btn-outline btn-sm bulk-file-btn">⬆ Upload CSV file<input type="file" id="bulkImportFile" accept=".csv,text/csv" hidden></label>
+      <span class="hint" id="bulkImportFileName"></span>
+      <button type="button" class="btn btn-outline btn-sm" id="bulkImportTemplateBtn" style="margin-left:auto;">⬇ Download CSV template</button>
+    </div>
+    <div class="field"><label style="margin-top:10px;">…or paste rows directly</label><textarea id="bulkImportText" rows="10" style="font-family:var(--font-mono);font-size:12.5px;" placeholder="Solid Oak Dining Table - 6 Seater,dining,349,20,https://example.com/photo.jpg,Kiln-dried oak table seats six comfortably.
+Cotton Crew-Neck T-Shirt,mens,24,80,,&quot;Soft breathable cotton tee, true to size.&quot;
+Wireless Noise-Cancelling Headphones,audio,129,40,,Over-ear headphones with 30-hour battery life."></textarea></div>
+    <div class="msg-box" id="bulkImportMsg"></div>
+    <button class="btn btn-oak btn-block" id="bulkImportRunBtn">Import products</button>
+  </div>
+</div>
+
+<!-- ============ ASSIGN ORDER MODAL ============ -->
+<div class="modal-bg" id="assignModal">
+  <div class="modal">
+    <button class="modal-close" id="closeAssignModal">✕</button>
+    <h3>Send order to seller</h3>
+    <div class="sub" id="assignOrderSub"></div>
+    <input type="hidden" id="assignOrderId">
+    <div class="field"><label>Seller email</label>
+      <input id="assignSellerEmail" list="assignSellerEmailList" placeholder="Type or pick a seller's email…">
+      <datalist id="assignSellerEmailList"></datalist>
+    </div>
+    <div class="field"><label>...or choose from the list</label><select id="assignSellerSelect"></select></div>
+    <p class="hint" style="margin-top:-4px;">Type an email above, or pick a shop from the dropdown — both assign the same way. Only verified sellers can be assigned.</p>
+    <div class="msg-box" id="assignMsg"></div>
+    <button class="btn btn-oak btn-block" id="confirmAssignBtn">Send order to this seller</button>
+  </div>
+</div>
+
+
+<!-- ============ SELLER DETAIL / VERIFICATION MODAL (admin) ============ -->
+
+<div class="modal-bg" id="idModal">
+  <div class="modal wide">
+    <button class="modal-close" id="closeIdModal">✕</button>
+    <h3>Seller store submission</h3>
+    <div class="sub">Review documents, then verify or reject. You can also adjust credit score, rating, or freeze the store.</div>
+    <div id="idModalBody"></div>
+  </div>
+</div>
+
+<!-- ============ ORDER DETAIL MODAL (seller + admin) ============ -->
+<div class="modal-bg" id="orderDetailModal">
+  <div class="modal">
+    <button class="modal-close" id="closeOrderDetailModal">✕</button>
+    <h3>Order detail</h3>
+    <div id="orderDetailBody"></div>
+  </div>
+</div>
+
+<!-- ============ SAVED REPLY (DRAFT) MODAL — admin only ============ -->
+<div class="modal-bg" id="draftModal">
+  <div class="modal">
+    <button class="modal-close" id="closeDraftModal">✕</button>
+    <h3 id="draftModalTitle">Saved reply</h3>
+    <div class="sub">Write a reusable reply once, edit it any time, and drop it into a conversation with one click.</div>
+    <div class="msg-box" id="draftFormMsg"></div>
+    <input type="hidden" id="draftFormId">
+    <div class="field"><label>Label</label><input id="draftFormTitle" placeholder="e.g. Delayed shipment apology"></div>
+    <div class="field"><label>Message text</label><textarea id="draftFormText" rows="5" placeholder="Type the reply text here…"></textarea></div>
+    <button class="btn btn-oak btn-block" id="draftSaveBtn">Save reply</button>
+  </div>
+</div>
+
+
+<button class="support-fab" id="supportFab" title="Care Center">💬</button>
+
+<footer class="site">
+  <div class="footer-glow footer-glow-a" aria-hidden="true"></div>
+  <div class="footer-glow footer-glow-b" aria-hidden="true"></div>
+  <div class="footer-glow footer-glow-c" aria-hidden="true"></div>
+  <div class="wrap footer-grid">
+    <div class="footer-col">
+      <span class="footer-mark" aria-hidden="true"><span class="footer-mark-face">◆</span></span>
+      <h4>About Our Store</h4>
+      <p style="font-size:13px;max-width:280px;">A wide marketplace connecting buyers with trusted independent sellers across fashion, tech, furniture, electronics, smart home, and virtual products. Our mission is to bring quality goods worth keeping to every category, at fair prices.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Shop Categories</h4>
+      <div id="footerCatLinks"></div>
+    </div>
+    <div class="footer-col">
+      <h4>Quick Links</h4>
+      <a href="index.html" data-nav="home">Home</a>
+      <a href="shop.html" data-nav="shop">All Products</a>
+      <a href="about.html" data-nav="about">About Us</a>
+      <a href="terms.html" data-nav="terms">Terms &amp; Conditions</a>
+    </div>
+    <div class="footer-col">
+      <h4>Contact Us</h4>
+      <div class="footer-contact-row"><span class="fc-ic">📍</span><span class="store-contact-address">4 Copley Place, Floor 7, Boston, MA 02116, USA</span></div>
+      <div class="footer-contact-row"><span class="fc-ic">📞</span><a class="store-contact-phone" href="tel:">+1 (617) 555-0142</a></div>
+      <div class="footer-contact-row"><span class="fc-ic">✉️</span><a class="store-contact-email" href="mailto:">support@project2.com</a></div>
+    </div>
+  </div>
+  <div class="wrap footer-bottom"> © <span class="store-name-text">Project2</span>.</div>
+</footer>
+
+</div><!-- /appShell -->
+
+<div id="cloudLoadingScreen" style="position:fixed;inset:0;background:var(--bg-soft);display:flex;align-items:center;justify-content:center;z-index:9999;font-family:'Inter',sans-serif;color:var(--ink-soft);font-size:14px;">
+  <div style="text-align:center;">
+    <div style="width:34px;height:34px;border:3px solid var(--line);border-top-color:var(--purple);border-radius:50%;margin:0 auto 14px;animation:cloudspin 0.8s linear infinite;"></div>
+    <div id="cloudLoadingText">Connecting to store…</div>
+  </div>
+</div>
+<style>@keyframes cloudspin{to{transform:rotate(360deg);}}</style>
+
+<!-- Fully static, zero-build, zero-account demo: everything lives in this browser's own
+     localStorage (see src/localdb.js). No npm install, no Firebase project, no server. -->
+<script src="src/localdb.js"></script>
+<script src="src/legacy-ui.js"></script>
+
+<!-- ============ 3D interaction layer: pointer-tilt on cards/panels/badges,
+     shallow-rotate scroll reveal on the storefront's top-level sections, and
+     a gentle cursor-parallax on the hero. Fully inert (no listeners at all)
+     for prefers-reduced-motion and touch/coarse-pointer visitors. ============ -->
+<script>
+(function(){
+  'use strict';
+  try{
+    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var fineHover = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+    /* ---- scroll reveal: every ordinary page's top-level section(s) + the
+       shared footer columns settle into place with a shallow 3D rotateX as
+       they scroll into view — not just the home page. Explicit allowlist of
+       view ids (rather than a blanket `.view.active > section`) deliberately
+       excludes the three dashboard pages (custdash/sellerdash/admindash):
+       their single top-level section can be far taller than the viewport
+       (long tables, many panels), so a percentage-of-total-height
+       intersection threshold might never be satisfied while scrolling
+       through it. Those three get their own display-toggle-driven 3D
+       entrance instead (see `.dash-panel.active` / `.dash-side` in
+       style.css) — safe because it doesn't depend on IntersectionObserver
+       at all.
+       Two separate observers, not one, because that same "never satisfies
+       the ratio" risk also applies — to a lesser degree — to any page whose
+       content length depends on real data rather than fixed copy: the shop
+       grid can hold the whole catalog, and cart/checkout/track render as
+       many line items / timeline steps as the data has. Those get
+       threshold:0 (fires the instant any part of the section enters view,
+       so it can't get starved by the section's own height); the fixed-
+       length pages (home's own sections, footer columns, and the rest of
+       the mostly-static pages) keep the original threshold:0.12 exactly as
+       shipped, so nothing about their already-tested feel changes. */
+    var revealTargetsFixed = document.querySelectorAll(
+      '#view-home > section, #view-product > section, #view-sellinfo > section, ' +
+      '#view-auth > section, #view-sellersuccess > section, #view-ordersuccess > section, ' +
+      '#view-about > section, #view-contact > section, #view-terms > section, ' +
+      '#view-privacy > section, footer.site .footer-grid > div'
+    );
+    var revealTargetsVariable = document.querySelectorAll(
+      '#view-shop > section, #view-cart > section, #view-checkout > section, #view-track > section'
+    );
+    function wireReveal(list, threshold){
+      list.forEach(function(el){ el.classList.add('reveal3d'); });
+      if(!list.length) return;
+      if(reduceMotion || !('IntersectionObserver' in window)){
+        list.forEach(function(el){ el.classList.add('in-view'); });
+        return;
+      }
+      var io = new IntersectionObserver(function(entries){
+        entries.forEach(function(entry){
+          if(entry.isIntersecting){
+            entry.target.classList.add('in-view');
+            io.unobserve(entry.target);
+          }
+        });
+      }, {threshold:threshold, rootMargin:'0px 0px -6% 0px'});
+      list.forEach(function(el){ io.observe(el); });
+    }
+    wireReveal(revealTargetsFixed, 0.12);
+    wireReveal(revealTargetsVariable, 0);
+
+    if(reduceMotion) return; // reduced-motion visitors get the static, inert version only
+
+    /* ---- pointer-tilt: cards/KPIs/badges/icons lean toward the cursor (mouse) or a
+       finger (touch) while pressed/hovered. Kept deliberately snappy — a short dedicated
+       transform transition while tracking, and a quick snap-back on release — so the
+       motion reads as fast and responsive rather than a slow drift catching up. Works on
+       both fine-pointer (hover) devices and touch/coarse-pointer ones (mobile/tablet),
+       just triggered differently: continuous pointermove vs. touchstart/touchmove/touchend. ---- */
+    var TILT_SELECTOR = '.card, .kpi, .footer-col, .promo-strip .item, .price-chip, .brand-card, .app-banner, .newsletter-banner, .leader-card, .testi-card, .deal-card, .order-card, .cat-card, .rail-card, .sel-card, .aco-card, .admin-cat-card, .wallet-stat-card, .trk-card, .traffic-chart-card';
+    var tiltEl = null, rafId = null, lastX = 0, lastY = 0, snapTimer = null;
+    function applyTilt(el, x, y){
+      var r = el.getBoundingClientRect();
+      if(!r.width || !r.height) return;
+      var px = (x - r.left) / r.width, py = (y - r.top) / r.height;
+      var rx = (0.5 - py) * 8, ry = (px - 0.5) * 10;
+      el.style.transition = 'transform .05s linear';
+      el.style.transform = 'perspective(900px) rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg) translateZ(6px)';
+    }
+    function clearTilt(){
+      if(!tiltEl) return;
+      var el = tiltEl; tiltEl = null;
+      el.style.transition = 'transform .16s cubic-bezier(.2,.8,.3,1.3)';
+      el.style.transform = '';
+      el.classList.remove('tilt-touch');
+      clearTimeout(snapTimer);
+      snapTimer = setTimeout(function(){ el.style.transition = ''; }, 180);
+    }
+    if(fineHover){
+      document.addEventListener('pointermove', function(e){
+        if(e.pointerType && e.pointerType !== 'mouse') return;
+        var el = e.target && e.target.closest ? e.target.closest(TILT_SELECTOR) : null;
+        if(el !== tiltEl){ clearTilt(); tiltEl = el; }
+        if(!tiltEl) return;
+        lastX = e.clientX; lastY = e.clientY;
+        if(rafId) return;
+        rafId = requestAnimationFrame(function(){ rafId = null; if(tiltEl) applyTilt(tiltEl, lastX, lastY); });
+      }, {passive:true});
+      document.addEventListener('scroll', clearTilt, {passive:true, capture:true});
+      window.addEventListener('blur', clearTilt);
+      document.addEventListener('mouseleave', clearTilt);
+    } else {
+      // Touch equivalent: a finger press tilts the card toward the touch point,
+      // tracks a small drag, and snaps back on release — same feel, tap-driven.
+      document.addEventListener('touchstart', function(e){
+        var t = e.touches && e.touches[0]; if(!t) return;
+        var el = e.target && e.target.closest ? e.target.closest(TILT_SELECTOR) : null;
+        if(!el) return;
+        tiltEl = el;
+        // `.tilt-touch` mirrors the desktop `:hover` enhanced-lift styles (gold
+        // shadow, extra elevation) via CSS since touch devices have no real
+        // hover state — see the #view-sellerdash .kpi / .card / .order-card /
+        // .deal-card rules that key off it.
+        el.classList.add('tilt-touch');
+        applyTilt(el, t.clientX, t.clientY);
+      }, {passive:true});
+      document.addEventListener('touchmove', function(e){
+        if(!tiltEl) return;
+        var t = e.touches && e.touches[0]; if(!t) return;
+        lastX = t.clientX; lastY = t.clientY;
+        if(rafId) return;
+        rafId = requestAnimationFrame(function(){ rafId = null; if(tiltEl) applyTilt(tiltEl, lastX, lastY); });
+      }, {passive:true});
+      document.addEventListener('touchend', clearTilt, {passive:true});
+      document.addEventListener('touchcancel', clearTilt, {passive:true});
+    }
+
+    /* ---- hero parallax: mountain skyline + product collage drift with the cursor
+       on fine-pointer devices, or gently with the page scroll position on touch
+       devices (no hover/cursor to track there) — either way the hero never sits
+       fully static. ---- */
+    var hero = document.querySelector('#view-home .hero');
+    var mtn = document.querySelector('#view-home .hero-mtn');
+    var visual = document.getElementById('heroVisual');
+    if(hero && fineHover){
+      hero.addEventListener('pointermove', function(e){
+        var r = hero.getBoundingClientRect();
+        var px = (e.clientX - r.left) / r.width - 0.5;
+        var py = (e.clientY - r.top) / r.height - 0.5;
+        if(mtn) mtn.style.transform = 'translate3d(' + (px * -12).toFixed(1) + 'px,' + (py * -7).toFixed(1) + 'px,0)';
+        if(visual) visual.style.transform = 'perspective(1400px) rotateY(' + (px * 7).toFixed(2) + 'deg) rotateX(' + (py * -7).toFixed(2) + 'deg)';
+      }, {passive:true});
+      hero.addEventListener('pointerleave', function(){
+        if(mtn) mtn.style.transform = '';
+        if(visual) visual.style.transform = '';
+      });
+    } else if(hero){
+      var scrollRaf = null;
+      window.addEventListener('scroll', function(){
+        if(scrollRaf) return;
+        scrollRaf = requestAnimationFrame(function(){
+          scrollRaf = null;
+          var r = hero.getBoundingClientRect();
+          if(r.bottom < 0 || r.top > window.innerHeight) return; // hero off-screen — skip the work
+          var progress = Math.max(-1, Math.min(1, (r.top) / Math.max(1, window.innerHeight)));
+          if(mtn) mtn.style.transform = 'translate3d(0,' + (progress * -10).toFixed(1) + 'px,0)';
+          if(visual) visual.style.transform = 'translate3d(0,' + (progress * -6).toFixed(1) + 'px,0)';
+        });
+      }, {passive:true});
+    }
+  }catch(err){ /* motion layer is decorative only — never let it block the store */ }
+})();
+</script>
+
+<!-- ============ Premium 3D system, part 2: header glass scroll-state,
+     magnetic buttons, staggered mobile menu, fly-to-cart, and dashboard
+     KPI count-up. Kept as its own script (rather than folded into the
+     block above) so each layer stays independently easy to find/adjust.
+     Same reduced-motion / fine-pointer gating conventions as above. ============ -->
+<script>
+(function(){
+  'use strict';
+  try{
+    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var fineHover = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+    /* ---- header: glass surface gains a shadow + tightens once the page
+       has scrolled past the promo ribbon, so it reads as "floating". ---- */
+    var headerEl = document.querySelector('header.site');
+    if(headerEl){
+      var setScrolled = function(){ headerEl.classList.toggle('hdr-scrolled', window.scrollY > 8); };
+      setScrolled();
+      window.addEventListener('scroll', setScrolled, {passive:true});
+    }
+
+    /* ---- mobile menu: each link gets a fixed stagger index once; the
+       CSS animation itself replays every time .show is (re)toggled on,
+       since that flips the element from display:none to flex. ---- */
+    document.querySelectorAll('.mobile-nav a').forEach(function(a, i){ a.style.setProperty('--mn-i', i); });
+
+    /* ---- magnetic buttons: header nav links + primary CTAs drift a few
+       px toward the cursor while hovered, snapping back on leave. Desktop
+       fine-pointer only — on touch this would just be a dead offset. ---- */
+    if(!reduceMotion && fineHover){
+      var magEl = null, magRaf = null, magX = 0, magY = 0;
+      var MAG_MAX = 7; // px — small, so it reads as "alive", not swimmy
+      function applyMagnet(el, x, y){
+        var r = el.getBoundingClientRect();
+        if(!r.width || !r.height) return;
+        var px = ((x - r.left) / r.width - 0.5) * 2, py = ((y - r.top) / r.height - 0.5) * 2;
+        el.style.transform = 'translate(' + (px*MAG_MAX).toFixed(1) + 'px,' + (py*MAG_MAX).toFixed(1) + 'px)';
+      }
+      function clearMagnet(){ if(!magEl) return; magEl.style.transform = ''; magEl = null; }
+      document.addEventListener('pointermove', function(e){
+        if(e.pointerType && e.pointerType !== 'mouse') return;
+        var el = e.target && e.target.closest ? e.target.closest('.magnetic') : null;
+        if(el !== magEl){ clearMagnet(); magEl = el; }
+        if(!magEl) return;
+        magX = e.clientX; magY = e.clientY;
+        if(magRaf) return;
+        magRaf = requestAnimationFrame(function(){ magRaf = null; if(magEl) applyMagnet(magEl, magX, magY); });
+      }, {passive:true});
+      document.addEventListener('scroll', clearMagnet, {passive:true, capture:true});
+      window.addEventListener('blur', clearMagnet);
+    }
+
+    /* ---- fly-to-cart: a fast, non-blocking clone travels from the
+       product's thumbnail to the header cart icon on Add to Cart, then
+       the cart badge pulses. Exposed globally so legacy-ui.js's
+       Add-to-Cart handler can call it before navigating to cart.html —
+       returns a Promise that resolves once the flourish is done (or
+       immediately, if reduced-motion / the needed elements aren't there). ---- */
+    window.__flyToCart = function(sourceEl){
+      return new Promise(function(resolve){
+        try{
+          var cartBtn = document.getElementById('cartBtnTop');
+          if(reduceMotion || !sourceEl || !cartBtn){ if(cartBtn) pulseCart(cartBtn); resolve(); return; }
+          var sr = sourceEl.getBoundingClientRect(), cr = cartBtn.getBoundingClientRect();
+          if(!sr.width || !sr.height){ pulseCart(cartBtn); resolve(); return; }
+          var ghost = document.createElement('div');
+          ghost.className = 'fly-cart-ghost';
+          ghost.textContent = '🪵';
+          var size = Math.min(sr.width, sr.height, 64);
+          ghost.style.width = size + 'px';
+          ghost.style.height = size + 'px';
+          ghost.style.left = (sr.left + sr.width/2 - size/2) + 'px';
+          ghost.style.top = (sr.top + sr.height/2 - size/2) + 'px';
+          document.body.appendChild(ghost);
+          requestAnimationFrame(function(){
+            requestAnimationFrame(function(){
+              var dx = (cr.left + cr.width/2) - (sr.left + sr.width/2);
+              var dy = (cr.top + cr.height/2) - (sr.top + sr.height/2);
+              ghost.style.transform = 'translate(' + dx.toFixed(0) + 'px,' + dy.toFixed(0) + 'px) scale(.15)';
+              ghost.style.opacity = '0.15';
+              ghost.style.width = '18px'; ghost.style.height = '18px';
+            });
+          });
+          setTimeout(function(){
+            ghost.remove();
+            pulseCart(cartBtn);
+            resolve();
+          }, 480);
+        }catch(e){ resolve(); }
+      });
+    };
+    function pulseCart(cartBtn){
+      cartBtn.classList.remove('cart-pulse'); void cartBtn.offsetWidth; cartBtn.classList.add('cart-pulse');
+    }
+
+    /* ---- dashboard KPI count-up: purely cosmetic — whenever a .kpi b /
+       .kpi-hero-item b element's number changes (first paint OR a later
+       re-render that does el.textContent = newValue), animates FROM the
+       last known value TO the new one, preserving any $/%/commas/★ text
+       around it. A MutationObserver drives this instead of a one-shot
+       scan: reassigning .textContent replaces an element's child text
+       node, which is itself a childList mutation with the KPI element as
+       the mutation target — so this also catches direct re-renders like
+       renderAdminDash()'s `el.textContent = sellers.length`, not just the
+       element's first insertion into the DOM. Each element remembers the
+       exact text it last wrote itself (__kpiLastWrittenText) so the
+       animation's own per-frame writes never re-trigger themselves. ---- */
+    if(!reduceMotion){
+      // #kpiStars (seller Overview → Rating tile) is excluded: it holds the
+      // colored ★★★★★ markup from starsHtml(), not a plain number. This
+      // animation reads el.textContent to find a number to count up, which
+      // flattens that markup to plain "★★★★★ 4.5" text and then writes it
+      // back via el.textContent — permanently destroying the gold/gray
+      // filled-vs-empty star styling (every star ends up looking the same
+      // color) the very first time the tile renders or re-renders.
+      var kpiSelector = '.kpi b:not(#kpiStars), .kpi-hero-item b';
+      var animateKpiEl = function(el, fromVal, toVal, before, after, hasComma, decimals){
+        if(el.__kpiRAF) cancelAnimationFrame(el.__kpiRAF);
+        var start = performance.now(), dur = 650;
+        function frame(now){
+          var t = Math.min(1, (now - start) / dur);
+          var eased = 1 - Math.pow(1 - t, 3);
+          var val = fromVal + (toVal - fromVal) * eased;
+          var formatted = decimals ? val.toFixed(decimals) : Math.round(val).toString();
+          if(hasComma){
+            var parts = formatted.split('.');
+            parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+            formatted = parts.join('.');
+          }
+          var finalText = before + formatted + after;
+          el.__kpiLastWrittenText = finalText;
+          el.textContent = finalText;
+          if(t < 1) el.__kpiRAF = requestAnimationFrame(frame);
+          else el.__kpiRAF = null;
+        }
+        el.__kpiRAF = requestAnimationFrame(frame);
+      };
+      var handleKpiEl = function(el){
+        var text = el.textContent || '';
+        if(el.__kpiLastWrittenText === text) return; // our own animation frame — ignore
+        var m = text.match(/[\d,]+\.?\d*/);
+        if(!m) return;
+        var raw = m[0], target = parseFloat(raw.replace(/,/g, ''));
+        if(!isFinite(target)) return;
+        var hasComma = raw.indexOf(',') !== -1;
+        var decimals = raw.indexOf('.') !== -1 ? (raw.split('.')[1] || '').length : 0;
+        var before = text.slice(0, m.index), after = text.slice(m.index + raw.length);
+        var fromVal = (typeof el.__kpiFrom === 'number') ? el.__kpiFrom : 0;
+        el.__kpiFrom = target;
+        if(fromVal === target){ el.__kpiLastWrittenText = text; return; }
+        animateKpiEl(el, fromVal, target, before, after, hasComma, decimals);
+      };
+      var scanKpis = function(root){
+        (root.querySelectorAll ? root.querySelectorAll(kpiSelector) : []).forEach(handleKpiEl);
+      };
+      scanKpis(document);
+      if('MutationObserver' in window){
+        new MutationObserver(function(mutations){
+          var touched = [];
+          var mark = function(el){ if(touched.indexOf(el) === -1) touched.push(el); };
+          mutations.forEach(function(m){
+            if(m.type !== 'childList') return;
+            var t = m.target;
+            if(t.nodeType === 1 && t.matches && t.matches(kpiSelector)) mark(t);
+            m.addedNodes && m.addedNodes.forEach(function(node){
+              if(node.nodeType !== 1) return;
+              if(node.matches && node.matches(kpiSelector)) mark(node);
+              if(node.querySelectorAll) node.querySelectorAll(kpiSelector).forEach(mark);
+            });
+          });
+          touched.forEach(handleKpiEl);
+        }).observe(document.body, {childList:true, subtree:true});
+      }
+    }
+  }catch(err){ /* motion layer is decorative only — never let it block the store */ }
+})();
+</script>
+</body>
+</html>

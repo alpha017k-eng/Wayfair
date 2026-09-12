@@ -1,0 +1,138 @@
+<div class="view" id="view-sellerdash">
+  <section class="section wrap">
+    <div class="dash">
+      <div class="dash-nav-backdrop" id="sellerNavBackdrop"></div>
+      <div class="dash-side">
+        <div class="who"><b id="sellerDashShop"></b><span id="sellerDashName"></span></div>
+        <div class="dash-nav" id="sellerNav">
+          <a data-panel="sellerOverview" data-label="Overview" class="active"><span class="nav-ic">📊</span> Overview</a>
+          <a data-panel="sellerOrders" data-label="Orders"><span class="nav-ic">📦</span> Orders<span id="sellerOrdersUnreadDot"></span></a>
+          <a data-panel="sellerProducts" data-label="My Products"><span class="nav-ic">🪑</span> My Products</a>
+          <a data-panel="sellerWarehouse" data-label="Warehouse Catalog"><span class="nav-ic">🏬</span> Warehouse Catalog</a>
+          <a data-panel="sellerWallet" data-label="Wallet"><span class="nav-ic">💰</span> Wallet</a>
+          <a data-panel="sellerChat" data-label="Support Chat"><span class="nav-ic">💬</span> Support Chat<span id="sellerChatUnreadDot"></span></a>
+          <a data-panel="sellerProfile" data-label="Verification"><span class="nav-ic">🛡️</span> Verification</a>
+        </div>
+        <div class="dash-nav-foot"><a href="#" class="dash-logout-link" data-drawer-logout="1"><span class="nav-ic">🚪</span> Log out</a></div>
+      </div>
+      <div class="dash-main">
+        <div class="dash-mobile-topbar" id="sellerMobileBar">
+          <button class="dmt-btn" id="sellerPanelPrevBtn" aria-label="Previous" type="button">←</button>
+          <div class="dmt-title" id="sellerPanelTitle">Overview</div>
+          <button class="dmt-btn" id="sellerPanelNextBtn" aria-label="Next" type="button">→</button>
+        </div>
+        <div id="sellerPending" class="empty dash-status-banner" style="display:none;">
+          <div class="dsb-tag" id="sellerPendingTag">⏳ Pending</div>
+          <div class="ic">⏳</div>
+          <b id="sellerBlockedTitle">Your shop is pending verification</b>
+          <p id="sellerBlockedText" style="margin-top:6px;font-size:13px;">You'll get full access to your dashboard once our team verifies your ID. This usually takes under 24 hours.</p>
+          <button class="btn btn-outline btn-sm" style="margin-top:14px;" id="sellerPendingSupport">Contact Seller Care</button>
+          <a class="btn btn-oak btn-sm" style="margin-top:14px;display:none;" id="sellerFrozenWhatsapp" href="#" target="_blank" rel="noopener">💬 Message us on WhatsApp</a>
+        </div>
+        <div id="sellerFullDash" style="display:none;">
+          <div class="dash-panel active" id="panel-sellerOverview">
+            <div class="verified-tag-row" id="sellerOverviewKpiRow"><span class="hero-tag hero-tag-flat">✓ Verified seller</span></div>
+            <div class="kpi-row">
+              <div class="kpi kpi-credit"><div class="kpi-top"><span class="kpi-ic">📊</span><span>Credit score / 1000</span></div><b id="kpiCredit">0</b><div class="kpi-bar-track"><div class="kpi-bar-fill" id="kpiCreditBar" style="width:0%;"></div></div></div>
+              <div class="kpi kpi-rating"><div class="kpi-top"><span class="kpi-ic">⭐</span><span>Rating / 5 stars</span></div><b id="kpiStars">0</b></div>
+              <div class="kpi"><div class="kpi-top"><span class="kpi-ic">📦</span><span>Total products</span></div><b id="kpiProducts">0</b></div>
+              <div class="kpi"><div class="kpi-top"><span class="kpi-ic">👁️</span><span>Store visitors</span></div><b id="kpiVisitors">0</b></div>
+            </div>
+            <div class="kpi-row">
+              <div class="kpi"><div class="kpi-top"><span class="kpi-ic">💹</span><span>Your profit ratio</span></div><b id="kpiProfitRatio">25%</b></div>
+              <div class="kpi"><div class="kpi-top"><span class="kpi-ic">🆕</span><span>New orders</span></div><b id="kpiNew">0</b></div>
+            </div>
+            <div class="kpi-row">
+              <div class="kpi"><div class="kpi-top"><span class="kpi-ic">🧺</span><span>Pick orders</span></div><b id="kpiPick">0</b></div>
+              <div class="kpi"><div class="kpi-top"><span class="kpi-ic">🚚</span><span>On the way</span></div><b id="kpiOnWay">0</b></div>
+              <div class="kpi"><div class="kpi-top"><span class="kpi-ic">✅</span><span>Completed</span></div><b id="kpiCompleted">0</b></div>
+            </div>
+            <div class="section-head" style="margin-top:6px;"><h3>Orders at a glance</h3></div>
+            <div id="sellerStatusDonut"></div>
+            <div class="section-head" style="margin-top:26px;"><h3>📈 Weekly shop traffic</h3></div>
+            <p class="hint" style="margin-bottom:14px;">Visitor traffic to your storefront over the last 7 days.</p>
+            <div id="sellerTrafficChart" style="margin-bottom:28px;"></div>
+            <h3 style="margin-bottom:14px;">Order pipeline</h3>
+            <div id="sellerStatusChart" style="margin-bottom:28px;"></div>
+            <h3 style="margin-bottom:14px;">Recent orders</h3>
+            <div id="sellerRecentOrders"></div>
+            <div class="section-head" style="margin-top:6px;"><h3>🚀 Boost your store</h3></div>
+            <p class="hint" style="margin-bottom:14px;">Ideas from the admin team to help you land more profitable orders.</p>
+            <div class="deals-row" id="sellerDealsRow"></div>
+          </div>
+          <div class="dash-panel" id="panel-sellerOrders">
+            <div class="section-head"><h3>Orders assigned to me</h3></div>
+            <div id="sellerOrdersTable"></div>
+          </div>
+          <div class="dash-panel" id="panel-sellerProducts">
+            <div class="section-head"><h3>Products I provide</h3></div>
+            <p class="hint" style="margin-bottom:14px;">These are the warehouse products you've chosen to fulfill. Orders for these may be routed to your store.</p>
+            <div id="sellerProductsTable"></div>
+          </div>
+          <div class="dash-panel" id="panel-sellerWarehouse">
+            <div class="section-head"><h3>Warehouse catalog</h3></div>
+            <p class="hint" style="margin-bottom:14px;">Pick any product you're able to provide.</p>
+            <div id="sellerWarehouseTable"></div>
+          </div>
+          <div class="dash-panel" id="panel-sellerWallet">
+            <h3 style="margin-bottom:16px;">Store wallet</h3>
+            <div class="wallet-stat-grid">
+              <div class="wallet-stat-card wallet-stat-available">
+                <div class="wallet-stat-ic">💵</div>
+                <div class="wallet-stat-body">
+                  <span class="wallet-stat-label">Available</span>
+                  <b id="walletAvailLg">$0</b>
+                  <span class="wallet-stat-sub">Withdrawable now</span>
+                </div>
+              </div>
+              <div class="wallet-stat-card wallet-stat-pending">
+                <div class="wallet-stat-ic">⏳</div>
+                <div class="wallet-stat-body">
+                  <span class="wallet-stat-label">Pending</span>
+                  <b id="walletPendLg">$0</b>
+                  <span class="wallet-stat-sub">Held on picked orders</span>
+                </div>
+              </div>
+            </div>
+            <p class="hint">When you mark an order picked, its full order amount is held from your available balance and shown here in Pending — you need that amount available to pick an order. Once admin marks the order completed, the held amount plus your <span id="walletProfitSharePct">25</span>% profit share is automatically released back into your available balance.</p>
+            <h4 style="margin:18px 0 10px;">Request a withdrawal</h4>
+            <div class="msg-box" id="withdrawMsg"></div>
+            <div class="field-row">
+              <div class="field"><label>Amount to withdraw ($)</label><input type="number" id="withdrawAmount" min="1"></div>
+              <div class="field"><label>Payout method / account</label><input id="withdrawAccount" placeholder="Bank / mobile wallet details"></div>
+            </div>
+            <div class="field"><label>Note <span style="font-weight:400;color:var(--ink-soft);">(optional)</span></label><textarea id="withdrawNote" rows="2" maxlength="300" placeholder="Anything admin should know about this request — optional"></textarea></div>
+            <button class="btn btn-oak" id="withdrawRequestBtn">Request withdrawal</button>
+            <h4 style="margin:22px 0 10px;">Withdrawal requests</h4>
+            <div id="sellerWithdrawTable"></div>
+          </div>
+        </div>
+        <!-- These two panels stay reachable even while the store is pending/frozen/rejected -->
+        <div class="dash-panel" id="panel-sellerChat">
+          <h3 style="margin-bottom:16px;">Seller Support</h3>
+          <p class="hint" style="margin-bottom:12px;">Chat with our Seller Support team any time — this stays open even if your store is frozen or pending.</p>
+          <div id="sellerChatBox"></div>
+        </div>
+        <div class="dash-panel" id="panel-sellerProfile">
+          <h3 style="margin-bottom:16px;">Verification status</h3>
+          <div id="sellerProfileBox"></div>
+          <h3 style="margin:26px 0 16px;">Account settings</h3>
+          <div class="msg-box" id="sellerAccountMsg"></div>
+          <div class="field"><label>Username / email</label><input id="sellerNewUsername"></div>
+          <div class="field-row">
+            <div class="field"><label>Current password</label><input type="password" id="sellerCurPass"></div>
+            <div class="field"><label>New password <span style="font-weight:400;color:var(--ink-soft);">(optional)</span></label><input type="password" id="sellerNewPass"></div>
+          </div>
+          <button class="btn btn-oak" id="sellerSaveAccountBtn">Save account changes</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <nav class="dash-bottom-tabs" id="sellerBottomTabs">
+    <a href="#" data-panel="sellerOverview" class="active"><span class="dbt-ic">📊</span>Overview</a>
+    <a href="#" data-panel="sellerOrders"><span class="dbt-ic">📦</span>Orders<span class="dbt-dot" id="sellerBtOrdersDot"></span></a>
+    <a href="#" data-panel="sellerProducts"><span class="dbt-ic">🪑</span>Products</a>
+    <a href="#" data-panel="sellerChat"><span class="dbt-ic">💬</span>Chat<span class="dbt-dot" id="sellerBtChatDot"></span></a>
+    <a href="#" data-panel="more"><span class="dbt-ic">☰</span>More</a>
+  </nav>
+</div>

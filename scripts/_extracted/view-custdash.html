@@ -1,0 +1,29 @@
+<div class="view" id="view-custdash">
+  <section class="section wrap">
+    <div class="dash">
+      <div class="dash-nav-backdrop" id="custNavBackdrop"></div>
+      <div class="dash-side">
+        <div class="who"><b id="custDashName"></b><span>Customer account</span></div>
+        <div class="dash-nav" id="custNav">
+          <a data-panel="custOrders" data-label="My Orders" class="active"><span class="nav-ic">📦</span> My Orders</a>
+          <a data-panel="custProfile" data-label="Profile"><span class="nav-ic">👤</span> Profile</a>
+          <a data-panel="custChat" data-label="Support Chat"><span class="nav-ic">💬</span> Support Chat<span id="custChatUnreadDot"></span></a>
+        </div>
+        <div class="dash-nav-foot"><a href="#" class="dash-logout-link" data-drawer-logout="1"><span class="nav-ic">🚪</span> Log out</a></div>
+      </div>
+      <div class="dash-main">
+        <div class="dash-mobile-topbar" id="custMobileBar">
+          <button class="dmt-btn" id="custPanelPrevBtn" aria-label="Previous" type="button">←</button>
+          <div class="dmt-title" id="custPanelTitle">My Orders</div>
+          <button class="dmt-btn" id="custPanelNextBtn" aria-label="Next" type="button">→</button>
+        </div>
+        <div class="dash-panel active" id="panel-custOrders"><h3 style="margin-bottom:16px;">My orders</h3><div id="custOrdersTable"></div></div>
+        <div class="dash-panel" id="panel-custProfile"><h3 style="margin-bottom:16px;">Profile</h3><div id="custProfileBox"></div></div>
+        <div class="dash-panel" id="panel-custChat">
+          <h3 style="margin-bottom:16px;">Chat with Customer Care</h3>
+          <div id="custChatBox"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>

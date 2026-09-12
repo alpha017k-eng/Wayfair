@@ -1,0 +1,128 @@
+<div class="view active" id="view-home">
+  <section class="hero">
+    <div class="hero-mtn"></div>
+    <div class="wrap hero-grid">
+      <div>
+        <div class="eyebrow hero-eyebrow store-name-text">Project2</div>
+        <h1>One marketplace, every category — fashion to furniture, tech to smart home.</h1>
+        <p>Shop fashion, tech, furniture, electronics, smart home and virtual products from independent sellers nationwide. Every seller is ID-verified before they list a single item.</p>
+        <div class="hero-actions">
+          <button class="pill pill-solid magnetic" data-nav="shop">Shop all products</button>
+        </div>
+      </div>
+      <div class="hero-visual" id="heroVisual"></div>
+    </div>
+  </section>
+
+  <section class="section wrap">
+    <div class="promo-strip">
+      <div class="item"><div class="ic">🚚</div><div class="txt">Free Shipping on Orders $75+</div></div>
+      <div class="item"><div class="ic">↩️</div><div class="txt">Easy 30-Day Returns</div></div>
+      <div class="item"><div class="ic">🔒</div><div class="txt">Secure Payment, Every Order</div></div>
+      <div class="item"><div class="ic">🛡️</div><div class="txt">ID-Verified Sellers Only</div></div>
+    </div>
+  </section>
+
+  <section class="section wrap">
+    <div class="section-head">
+      <div><div class="eyebrow">Limited time</div><h2>Today's Big Deals</h2></div>
+      <div class="rail-head-actions">
+        <button class="rail-arrow" data-dir="prev" data-target="dealsRail" aria-label="Scroll deals left">←</button>
+        <button class="rail-arrow" data-dir="next" data-target="dealsRail" aria-label="Scroll deals right">→</button>
+        <button class="btn btn-outline" data-nav="shop">See all →</button>
+      </div>
+    </div>
+    <div class="rail-scroll" id="dealsRail"></div>
+    <div class="rail-explore-more"><button class="btn btn-oak rail-explore-btn magnetic" data-nav="shop">Explore More Deals <span class="rail-explore-arrow">→</span></button></div>
+  </section>
+
+  <section class="wrap">
+    <div class="app-banner">
+      <div>
+        <h3>Sell on <span class="store-name-text">Project2</span></h3>
+        <p>Join independent sellers reaching buyers nationwide across every category. Free to list, ID-verified sellers only, weekly wallet payouts.</p>
+      </div>
+      <div class="cta" data-nav="sellinfo">Start selling →</div>
+    </div>
+  </section>
+
+  <section class="section wrap">
+    <div class="section-head">
+      <div><div class="eyebrow">Just listed</div><h2>New Arrivals</h2></div>
+      <div class="rail-head-actions">
+        <button class="rail-arrow" data-dir="prev" data-target="arrivalsRail" aria-label="Scroll new arrivals left">←</button>
+        <button class="rail-arrow" data-dir="next" data-target="arrivalsRail" aria-label="Scroll new arrivals right">→</button>
+        <button class="btn btn-outline" data-nav="shop">See all →</button>
+      </div>
+    </div>
+    <div class="rail-scroll" id="arrivalsRail"></div>
+    <div class="rail-explore-more"><button class="btn btn-oak rail-explore-btn magnetic" data-nav="shop">Explore More Arrivals <span class="rail-explore-arrow">→</span></button></div>
+  </section>
+
+  <section class="section wrap">
+    <div class="section-head">
+      <div><div class="eyebrow">Popular this week</div><h2 id="trendingRailTitle">Trending</h2></div>
+      <div class="rail-head-actions">
+        <button class="rail-arrow" data-dir="prev" data-target="trendingRail" aria-label="Scroll trending left">←</button>
+        <button class="rail-arrow" data-dir="next" data-target="trendingRail" aria-label="Scroll trending right">→</button>
+        <button class="btn btn-outline" data-nav="shop">See all →</button>
+      </div>
+    </div>
+    <div class="rail-scroll" id="trendingRail"></div>
+    <div class="rail-explore-more"><button class="btn btn-oak rail-explore-btn magnetic" data-nav="shop">Explore More Trending <span class="rail-explore-arrow">→</span></button></div>
+  </section>
+
+  <section class="section wrap">
+    <div class="section-head">
+      <div><div class="eyebrow">Buyer favorites</div><h2>Top Rated Picks</h2></div>
+      <div class="rail-head-actions">
+        <button class="rail-arrow" data-dir="prev" data-target="topRatedRail" aria-label="Scroll top rated left">←</button>
+        <button class="rail-arrow" data-dir="next" data-target="topRatedRail" aria-label="Scroll top rated right">→</button>
+        <button class="btn btn-outline" data-nav="shop">See all →</button>
+      </div>
+    </div>
+    <div class="rail-scroll" id="topRatedRail"></div>
+    <div class="rail-explore-more"><button class="btn btn-oak rail-explore-btn magnetic" data-nav="shop">Explore More Top Rated <span class="rail-explore-arrow">→</span></button></div>
+  </section>
+
+  <section class="section wrap">
+    <div class="section-head">
+      <div><div class="eyebrow">Trusted partners</div><h2>Featured Brands</h2></div>
+      <div class="rail-head-actions">
+        <button class="rail-arrow" data-dir="prev" data-target="brandsRail" aria-label="Scroll brands left">←</button>
+        <button class="rail-arrow" data-dir="next" data-target="brandsRail" aria-label="Scroll brands right">→</button>
+      </div>
+    </div>
+    <div class="rail-scroll brand-rail" id="brandsRail"></div>
+  </section>
+
+  <section class="section wrap">
+    <div class="section-head"><div><div class="eyebrow">Budget-friendly</div><h2>Shop by Price</h2></div></div>
+    <div class="price-chip-row">
+      <div class="price-chip" data-shopprice="0-100"><span class="pc-ic">💵</span><span>Under $100</span></div>
+      <div class="price-chip" data-shopprice="100-500"><span class="pc-ic">🛍️</span><span>$100 – $500</span></div>
+      <div class="price-chip" data-shopprice="500-1000"><span class="pc-ic">🛒</span><span>$500 – $1,000</span></div>
+      <div class="price-chip" data-shopprice="1000-"><span class="pc-ic">💎</span><span>$1,000+</span></div>
+    </div>
+  </section>
+
+  <section class="section wrap">
+    <div class="section-head"><div><div class="eyebrow">Real buyers</div><h2>What Shoppers Are Saying</h2></div></div>
+    <div class="testi-row" id="testimonialsRow"></div>
+  </section>
+
+  <section class="wrap">
+    <div class="newsletter-banner">
+      <div class="nb-glow"></div>
+      <div class="nb-text">
+        <h3>Get offers in your inbox</h3>
+        <p>New arrivals across every category, seasonal sales and restock alerts — no spam, unsubscribe anytime.</p>
+      </div>
+      <form id="homeNewsletterForm" class="nb-form">
+        <input type="email" id="homeNewsletterEmail" placeholder="you@example.com" required>
+        <button class="btn btn-oak" type="submit">Sign up</button>
+      </form>
+      <span class="hint" id="homeNewsletterMsg" style="display:none;"></span>
+    </div>
+  </section>
+</div>

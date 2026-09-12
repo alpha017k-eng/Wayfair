@@ -1,0 +1,32 @@
+<div class="modal-bg" id="idModal">
+  <div class="modal wide">
+    <button class="modal-close" id="closeIdModal">✕</button>
+    <h3>Seller store submission</h3>
+    <div class="sub">Review documents, then verify or reject. You can also adjust credit score, rating, or freeze the store.</div>
+    <div id="idModalBody"></div>
+  </div>
+</div>
+
+<!-- ============ ORDER DETAIL MODAL (seller + admin) ============ -->
+<div class="modal-bg" id="orderDetailModal">
+  <div class="modal">
+    <button class="modal-close" id="closeOrderDetailModal">✕</button>
+    <h3>Order detail</h3>
+    <div id="orderDetailBody"></div>
+  </div>
+</div>
+
+<!-- ============ SAVED REPLY (DRAFT) MODAL — admin only ============ -->
+<div class="modal-bg" id="draftModal">
+  <div class="modal">
+    <button class="modal-close" id="closeDraftModal">✕</button>
+    <h3 id="draftModalTitle">Saved reply</h3>
+    <div class="sub">Write a reusable reply once, edit it any time, and drop it into a conversation with one click.</div>
+    <div class="msg-box" id="draftFormMsg"></div>
+    <input type="hidden" id="draftFormId">
+    <div class="field"><label>Label</label><input id="draftFormTitle" placeholder="e.g. Delayed shipment apology"></div>
+    <div class="field"><label>Message text</label><textarea id="draftFormText" rows="5" placeholder="Type the reply text here…"></textarea></div>
+    <button class="btn btn-oak btn-block" id="draftSaveBtn">Save reply</button>
+  </div>
+</div>
+

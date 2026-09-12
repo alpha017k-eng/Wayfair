@@ -1,0 +1,359 @@
+</div><!-- /appShell -->
+
+<div id="cloudLoadingScreen" style="position:fixed;inset:0;background:var(--bg-soft);display:flex;align-items:center;justify-content:center;z-index:9999;font-family:'Inter',sans-serif;color:var(--ink-soft);font-size:14px;">
+  <div style="text-align:center;">
+    <div style="width:34px;height:34px;border:3px solid var(--line);border-top-color:var(--purple);border-radius:50%;margin:0 auto 14px;animation:cloudspin 0.8s linear infinite;"></div>
+    <div id="cloudLoadingText">Connecting to store…</div>
+  </div>
+</div>
+<style>@keyframes cloudspin{to{transform:rotate(360deg);}}</style>
+
+<!-- Fully static, zero-build, zero-account demo: everything lives in this browser's own
+     localStorage (see src/localdb.js). No npm install, no Firebase project, no server. -->
+<script src="src/localdb.js"></script>
+<script src="src/legacy-ui.js"></script>
+
+<!-- ============ 3D interaction layer: pointer-tilt on cards/panels/badges,
+     shallow-rotate scroll reveal on the storefront's top-level sections, and
+     a gentle cursor-parallax on the hero. Fully inert (no listeners at all)
+     for prefers-reduced-motion and touch/coarse-pointer visitors. ============ -->
+<script>
+(function(){
+  'use strict';
+  try{
+    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var fineHover = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+    /* ---- scroll reveal: every ordinary page's top-level section(s) + the
+       shared footer columns settle into place with a shallow 3D rotateX as
+       they scroll into view — not just the home page. Explicit allowlist of
+       view ids (rather than a blanket `.view.active > section`) deliberately
+       excludes the three dashboard pages (custdash/sellerdash/admindash):
+       their single top-level section can be far taller than the viewport
+       (long tables, many panels), so a percentage-of-total-height
+       intersection threshold might never be satisfied while scrolling
+       through it. Those three get their own display-toggle-driven 3D
+       entrance instead (see `.dash-panel.active` / `.dash-side` in
+       style.css) — safe because it doesn't depend on IntersectionObserver
+       at all.
+       Two separate observers, not one, because that same "never satisfies
+       the ratio" risk also applies — to a lesser degree — to any page whose
+       content length depends on real data rather than fixed copy: the shop
+       grid can hold the whole catalog, and cart/checkout/track render as
+       many line items / timeline steps as the data has. Those get
+       threshold:0 (fires the instant any part of the section enters view,
+       so it can't get starved by the section's own height); the fixed-
+       length pages (home's own sections, footer columns, and the rest of
+       the mostly-static pages) keep the original threshold:0.12 exactly as
+       shipped, so nothing about their already-tested feel changes. */
+    var revealTargetsFixed = document.querySelectorAll(
+      '#view-home > section, #view-product > section, #view-sellinfo > section, ' +
+      '#view-auth > section, #view-sellersuccess > section, #view-ordersuccess > section, ' +
+      '#view-about > section, #view-contact > section, #view-terms > section, ' +
+      '#view-privacy > section, footer.site .footer-grid > div'
+    );
+    var revealTargetsVariable = document.querySelectorAll(
+      '#view-shop > section, #view-cart > section, #view-checkout > section, #view-track > section'
+    );
+    function wireReveal(list, threshold){
+      list.forEach(function(el){ el.classList.add('reveal3d'); });
+      if(!list.length) return;
+      if(reduceMotion || !('IntersectionObserver' in window)){
+        list.forEach(function(el){ el.classList.add('in-view'); });
+        return;
+      }
+      var io = new IntersectionObserver(function(entries){
+        entries.forEach(function(entry){
+          if(entry.isIntersecting){
+            entry.target.classList.add('in-view');
+            io.unobserve(entry.target);
+          }
+        });
+      }, {threshold:threshold, rootMargin:'0px 0px -6% 0px'});
+      list.forEach(function(el){ io.observe(el); });
+    }
+    wireReveal(revealTargetsFixed, 0.12);
+    wireReveal(revealTargetsVariable, 0);
+
+    if(reduceMotion) return; // reduced-motion visitors get the static, inert version only
+
+    /* ---- pointer-tilt: cards/KPIs/badges/icons lean toward the cursor (mouse) or a
+       finger (touch) while pressed/hovered. Kept deliberately snappy — a short dedicated
+       transform transition while tracking, and a quick snap-back on release — so the
+       motion reads as fast and responsive rather than a slow drift catching up. Works on
+       both fine-pointer (hover) devices and touch/coarse-pointer ones (mobile/tablet),
+       just triggered differently: continuous pointermove vs. touchstart/touchmove/touchend. ---- */
+    var TILT_SELECTOR = '.card, .kpi, .footer-col, .promo-strip .item, .price-chip, .brand-card, .app-banner, .newsletter-banner, .leader-card, .testi-card, .deal-card, .order-card, .cat-card, .rail-card, .sel-card, .aco-card, .admin-cat-card, .wallet-stat-card, .trk-card, .traffic-chart-card';
+    var tiltEl = null, rafId = null, lastX = 0, lastY = 0, snapTimer = null;
+    function applyTilt(el, x, y){
+      var r = el.getBoundingClientRect();
+      if(!r.width || !r.height) return;
+      var px = (x - r.left) / r.width, py = (y - r.top) / r.height;
+      var rx = (0.5 - py) * 8, ry = (px - 0.5) * 10;
+      el.style.transition = 'transform .05s linear';
+      el.style.transform = 'perspective(900px) rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg) translateZ(6px)';
+    }
+    function clearTilt(){
+      if(!tiltEl) return;
+      var el = tiltEl; tiltEl = null;
+      el.style.transition = 'transform .16s cubic-bezier(.2,.8,.3,1.3)';
+      el.style.transform = '';
+      el.classList.remove('tilt-touch');
+      clearTimeout(snapTimer);
+      snapTimer = setTimeout(function(){ el.style.transition = ''; }, 180);
+    }
+    if(fineHover){
+      document.addEventListener('pointermove', function(e){
+        if(e.pointerType && e.pointerType !== 'mouse') return;
+        var el = e.target && e.target.closest ? e.target.closest(TILT_SELECTOR) : null;
+        if(el !== tiltEl){ clearTilt(); tiltEl = el; }
+        if(!tiltEl) return;
+        lastX = e.clientX; lastY = e.clientY;
+        if(rafId) return;
+        rafId = requestAnimationFrame(function(){ rafId = null; if(tiltEl) applyTilt(tiltEl, lastX, lastY); });
+      }, {passive:true});
+      document.addEventListener('scroll', clearTilt, {passive:true, capture:true});
+      window.addEventListener('blur', clearTilt);
+      document.addEventListener('mouseleave', clearTilt);
+    } else {
+      // Touch equivalent: a finger press tilts the card toward the touch point,
+      // tracks a small drag, and snaps back on release — same feel, tap-driven.
+      document.addEventListener('touchstart', function(e){
+        var t = e.touches && e.touches[0]; if(!t) return;
+        var el = e.target && e.target.closest ? e.target.closest(TILT_SELECTOR) : null;
+        if(!el) return;
+        tiltEl = el;
+        // `.tilt-touch` mirrors the desktop `:hover` enhanced-lift styles (gold
+        // shadow, extra elevation) via CSS since touch devices have no real
+        // hover state — see the #view-sellerdash .kpi / .card / .order-card /
+        // .deal-card rules that key off it.
+        el.classList.add('tilt-touch');
+        applyTilt(el, t.clientX, t.clientY);
+      }, {passive:true});
+      document.addEventListener('touchmove', function(e){
+        if(!tiltEl) return;
+        var t = e.touches && e.touches[0]; if(!t) return;
+        lastX = t.clientX; lastY = t.clientY;
+        if(rafId) return;
+        rafId = requestAnimationFrame(function(){ rafId = null; if(tiltEl) applyTilt(tiltEl, lastX, lastY); });
+      }, {passive:true});
+      document.addEventListener('touchend', clearTilt, {passive:true});
+      document.addEventListener('touchcancel', clearTilt, {passive:true});
+    }
+
+    /* ---- hero parallax: mountain skyline + product collage drift with the cursor
+       on fine-pointer devices, or gently with the page scroll position on touch
+       devices (no hover/cursor to track there) — either way the hero never sits
+       fully static. ---- */
+    var hero = document.querySelector('#view-home .hero');
+    var mtn = document.querySelector('#view-home .hero-mtn');
+    var visual = document.getElementById('heroVisual');
+    if(hero && fineHover){
+      hero.addEventListener('pointermove', function(e){
+        var r = hero.getBoundingClientRect();
+        var px = (e.clientX - r.left) / r.width - 0.5;
+        var py = (e.clientY - r.top) / r.height - 0.5;
+        if(mtn) mtn.style.transform = 'translate3d(' + (px * -12).toFixed(1) + 'px,' + (py * -7).toFixed(1) + 'px,0)';
+        if(visual) visual.style.transform = 'perspective(1400px) rotateY(' + (px * 7).toFixed(2) + 'deg) rotateX(' + (py * -7).toFixed(2) + 'deg)';
+      }, {passive:true});
+      hero.addEventListener('pointerleave', function(){
+        if(mtn) mtn.style.transform = '';
+        if(visual) visual.style.transform = '';
+      });
+    } else if(hero){
+      var scrollRaf = null;
+      window.addEventListener('scroll', function(){
+        if(scrollRaf) return;
+        scrollRaf = requestAnimationFrame(function(){
+          scrollRaf = null;
+          var r = hero.getBoundingClientRect();
+          if(r.bottom < 0 || r.top > window.innerHeight) return; // hero off-screen — skip the work
+          var progress = Math.max(-1, Math.min(1, (r.top) / Math.max(1, window.innerHeight)));
+          if(mtn) mtn.style.transform = 'translate3d(0,' + (progress * -10).toFixed(1) + 'px,0)';
+          if(visual) visual.style.transform = 'translate3d(0,' + (progress * -6).toFixed(1) + 'px,0)';
+        });
+      }, {passive:true});
+    }
+  }catch(err){ /* motion layer is decorative only — never let it block the store */ }
+})();
+</script>
+
+<!-- ============ Premium 3D system, part 2: header glass scroll-state,
+     magnetic buttons, staggered mobile menu, fly-to-cart, and dashboard
+     KPI count-up. Kept as its own script (rather than folded into the
+     block above) so each layer stays independently easy to find/adjust.
+     Same reduced-motion / fine-pointer gating conventions as above. ============ -->
+<script>
+(function(){
+  'use strict';
+  try{
+    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var fineHover = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+    /* ---- header: glass surface gains a shadow + tightens once the page
+       has scrolled past the promo ribbon, so it reads as "floating". ---- */
+    var headerEl = document.querySelector('header.site');
+    if(headerEl){
+      var setScrolled = function(){ headerEl.classList.toggle('hdr-scrolled', window.scrollY > 8); };
+      setScrolled();
+      window.addEventListener('scroll', setScrolled, {passive:true});
+    }
+
+    /* ---- mobile menu: each link gets a fixed stagger index once; the
+       CSS animation itself replays every time .show is (re)toggled on,
+       since that flips the element from display:none to flex. ---- */
+    document.querySelectorAll('.mobile-nav a').forEach(function(a, i){ a.style.setProperty('--mn-i', i); });
+
+    /* ---- magnetic buttons: header nav links + primary CTAs drift a few
+       px toward the cursor while hovered, snapping back on leave. Desktop
+       fine-pointer only — on touch this would just be a dead offset. ---- */
+    if(!reduceMotion && fineHover){
+      var magEl = null, magRaf = null, magX = 0, magY = 0;
+      var MAG_MAX = 7; // px — small, so it reads as "alive", not swimmy
+      function applyMagnet(el, x, y){
+        var r = el.getBoundingClientRect();
+        if(!r.width || !r.height) return;
+        var px = ((x - r.left) / r.width - 0.5) * 2, py = ((y - r.top) / r.height - 0.5) * 2;
+        el.style.transform = 'translate(' + (px*MAG_MAX).toFixed(1) + 'px,' + (py*MAG_MAX).toFixed(1) + 'px)';
+      }
+      function clearMagnet(){ if(!magEl) return; magEl.style.transform = ''; magEl = null; }
+      document.addEventListener('pointermove', function(e){
+        if(e.pointerType && e.pointerType !== 'mouse') return;
+        var el = e.target && e.target.closest ? e.target.closest('.magnetic') : null;
+        if(el !== magEl){ clearMagnet(); magEl = el; }
+        if(!magEl) return;
+        magX = e.clientX; magY = e.clientY;
+        if(magRaf) return;
+        magRaf = requestAnimationFrame(function(){ magRaf = null; if(magEl) applyMagnet(magEl, magX, magY); });
+      }, {passive:true});
+      document.addEventListener('scroll', clearMagnet, {passive:true, capture:true});
+      window.addEventListener('blur', clearMagnet);
+    }
+
+    /* ---- fly-to-cart: a fast, non-blocking clone travels from the
+       product's thumbnail to the header cart icon on Add to Cart, then
+       the cart badge pulses. Exposed globally so legacy-ui.js's
+       Add-to-Cart handler can call it before navigating to cart.html —
+       returns a Promise that resolves once the flourish is done (or
+       immediately, if reduced-motion / the needed elements aren't there). ---- */
+    window.__flyToCart = function(sourceEl){
+      return new Promise(function(resolve){
+        try{
+          var cartBtn = document.getElementById('cartBtnTop');
+          if(reduceMotion || !sourceEl || !cartBtn){ if(cartBtn) pulseCart(cartBtn); resolve(); return; }
+          var sr = sourceEl.getBoundingClientRect(), cr = cartBtn.getBoundingClientRect();
+          if(!sr.width || !sr.height){ pulseCart(cartBtn); resolve(); return; }
+          var ghost = document.createElement('div');
+          ghost.className = 'fly-cart-ghost';
+          ghost.textContent = '🪵';
+          var size = Math.min(sr.width, sr.height, 64);
+          ghost.style.width = size + 'px';
+          ghost.style.height = size + 'px';
+          ghost.style.left = (sr.left + sr.width/2 - size/2) + 'px';
+          ghost.style.top = (sr.top + sr.height/2 - size/2) + 'px';
+          document.body.appendChild(ghost);
+          requestAnimationFrame(function(){
+            requestAnimationFrame(function(){
+              var dx = (cr.left + cr.width/2) - (sr.left + sr.width/2);
+              var dy = (cr.top + cr.height/2) - (sr.top + sr.height/2);
+              ghost.style.transform = 'translate(' + dx.toFixed(0) + 'px,' + dy.toFixed(0) + 'px) scale(.15)';
+              ghost.style.opacity = '0.15';
+              ghost.style.width = '18px'; ghost.style.height = '18px';
+            });
+          });
+          setTimeout(function(){
+            ghost.remove();
+            pulseCart(cartBtn);
+            resolve();
+          }, 480);
+        }catch(e){ resolve(); }
+      });
+    };
+    function pulseCart(cartBtn){
+      cartBtn.classList.remove('cart-pulse'); void cartBtn.offsetWidth; cartBtn.classList.add('cart-pulse');
+    }
+
+    /* ---- dashboard KPI count-up: purely cosmetic — whenever a .kpi b /
+       .kpi-hero-item b element's number changes (first paint OR a later
+       re-render that does el.textContent = newValue), animates FROM the
+       last known value TO the new one, preserving any $/%/commas/★ text
+       around it. A MutationObserver drives this instead of a one-shot
+       scan: reassigning .textContent replaces an element's child text
+       node, which is itself a childList mutation with the KPI element as
+       the mutation target — so this also catches direct re-renders like
+       renderAdminDash()'s `el.textContent = sellers.length`, not just the
+       element's first insertion into the DOM. Each element remembers the
+       exact text it last wrote itself (__kpiLastWrittenText) so the
+       animation's own per-frame writes never re-trigger themselves. ---- */
+    if(!reduceMotion){
+      // #kpiStars (seller Overview → Rating tile) is excluded: it holds the
+      // colored ★★★★★ markup from starsHtml(), not a plain number. This
+      // animation reads el.textContent to find a number to count up, which
+      // flattens that markup to plain "★★★★★ 4.5" text and then writes it
+      // back via el.textContent — permanently destroying the gold/gray
+      // filled-vs-empty star styling (every star ends up looking the same
+      // color) the very first time the tile renders or re-renders.
+      var kpiSelector = '.kpi b:not(#kpiStars), .kpi-hero-item b';
+      var animateKpiEl = function(el, fromVal, toVal, before, after, hasComma, decimals){
+        if(el.__kpiRAF) cancelAnimationFrame(el.__kpiRAF);
+        var start = performance.now(), dur = 650;
+        function frame(now){
+          var t = Math.min(1, (now - start) / dur);
+          var eased = 1 - Math.pow(1 - t, 3);
+          var val = fromVal + (toVal - fromVal) * eased;
+          var formatted = decimals ? val.toFixed(decimals) : Math.round(val).toString();
+          if(hasComma){
+            var parts = formatted.split('.');
+            parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+            formatted = parts.join('.');
+          }
+          var finalText = before + formatted + after;
+          el.__kpiLastWrittenText = finalText;
+          el.textContent = finalText;
+          if(t < 1) el.__kpiRAF = requestAnimationFrame(frame);
+          else el.__kpiRAF = null;
+        }
+        el.__kpiRAF = requestAnimationFrame(frame);
+      };
+      var handleKpiEl = function(el){
+        var text = el.textContent || '';
+        if(el.__kpiLastWrittenText === text) return; // our own animation frame — ignore
+        var m = text.match(/[\d,]+\.?\d*/);
+        if(!m) return;
+        var raw = m[0], target = parseFloat(raw.replace(/,/g, ''));
+        if(!isFinite(target)) return;
+        var hasComma = raw.indexOf(',') !== -1;
+        var decimals = raw.indexOf('.') !== -1 ? (raw.split('.')[1] || '').length : 0;
+        var before = text.slice(0, m.index), after = text.slice(m.index + raw.length);
+        var fromVal = (typeof el.__kpiFrom === 'number') ? el.__kpiFrom : 0;
+        el.__kpiFrom = target;
+        if(fromVal === target){ el.__kpiLastWrittenText = text; return; }
+        animateKpiEl(el, fromVal, target, before, after, hasComma, decimals);
+      };
+      var scanKpis = function(root){
+        (root.querySelectorAll ? root.querySelectorAll(kpiSelector) : []).forEach(handleKpiEl);
+      };
+      scanKpis(document);
+      if('MutationObserver' in window){
+        new MutationObserver(function(mutations){
+          var touched = [];
+          var mark = function(el){ if(touched.indexOf(el) === -1) touched.push(el); };
+          mutations.forEach(function(m){
+            if(m.type !== 'childList') return;
+            var t = m.target;
+            if(t.nodeType === 1 && t.matches && t.matches(kpiSelector)) mark(t);
+            m.addedNodes && m.addedNodes.forEach(function(node){
+              if(node.nodeType !== 1) return;
+              if(node.matches && node.matches(kpiSelector)) mark(node);
+              if(node.querySelectorAll) node.querySelectorAll(kpiSelector).forEach(mark);
+            });
+          });
+          touched.forEach(handleKpiEl);
+        }).observe(document.body, {childList:true, subtree:true});
+      }
+    }
+  }catch(err){ /* motion layer is decorative only — never let it block the store */ }
+})();
+</script>
+</body>
+</html>

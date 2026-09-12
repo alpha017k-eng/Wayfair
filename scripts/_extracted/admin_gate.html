@@ -1,0 +1,30 @@
+<div class="admin-gate" id="adminGate" style="display:none;">
+  <button class="theme-toggle-btn" id="themeToggleBtnGate" type="button" aria-label="Switch theme" title="Switch light/dark theme">
+    <svg class="ttb-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    <svg class="ttb-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+  </button>
+  <div class="box">
+    <div class="mark2">◆</div>
+    <h2 style="margin-bottom:4px;" class="store-name-text">Project2</h2>
+    <div class="sub" id="gateSubtitle" style="color:var(--ink-soft);font-size:13px;margin-bottom:22px;">Admin control panel access</div>
+    <div class="msg-box" id="gateMsg"></div>
+
+    <!-- Shown once admin_creds already exists -->
+    <div id="gateLoginBox">
+      <div class="field"><label>Username</label><input id="gateUser" autocomplete="username"></div>
+      <div class="field"><label>Password</label><input id="gatePass" type="password" autocomplete="current-password"></div>
+      <button class="btn btn-oak btn-block" id="gateLoginBtn">Log in to admin panel</button>
+    </div>
+
+    <!-- Shown exactly once, the first time anyone opens #admin on a fresh store with
+         no admin_creds yet — there is no shipped default admin password anymore, so
+         whoever gets here first chooses the real one. -->
+    <div id="gateSetupBox" style="display:none;">
+      <div class="hint" style="margin-bottom:14px;">No admin account exists on this store yet — set one up now. Whoever completes this form becomes the admin, so do this yourself before sharing the link.</div>
+      <div class="field"><label>Choose a username</label><input id="gateSetupUser" autocomplete="username" value="admin"></div>
+      <div class="field"><label>Choose a password (min 8 characters)</label><input id="gateSetupPass" type="password" autocomplete="new-password"></div>
+      <div class="field"><label>Confirm password</label><input id="gateSetupPass2" type="password" autocomplete="new-password"></div>
+      <button class="btn btn-oak btn-block" id="gateSetupBtn">Create admin account</button>
+    </div>
+  </div>
+</div>

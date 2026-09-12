@@ -1,0 +1,30 @@
+<div class="view" id="view-checkout">
+  <section class="section wrap">
+    <div class="eyebrow">Almost there</div>
+    <h2 style="margin-bottom:18px;">Checkout</h2>
+    <div class="checkout-stepper">
+      <div class="cs-step done"><span class="cs-num">✓</span>Cart</div>
+      <div class="cs-line filled"></div>
+      <div class="cs-step current"><span class="cs-num">2</span>Delivery &amp; payment</div>
+      <div class="cs-line"></div>
+      <div class="cs-step"><span class="cs-num">3</span>Confirmation</div>
+    </div>
+    <div class="two-col">
+      <div class="auth-wrap" style="max-width:none;">
+        <div class="field"><label>Full name</label><input id="coName"></div>
+        <div class="field"><label>Delivery address</label><textarea id="coAddress" rows="3"></textarea></div>
+        <div class="field-row">
+          <div class="field"><label>Country</label><input id="coCountry" placeholder="e.g. Pakistan"></div>
+          <div class="field"><label>City</label><input id="coCity"></div>
+        </div>
+        <div class="field"><label>Phone</label><input id="coPhone"></div>
+        <div class="field"><label>Payment method</label>
+          <select id="coPayment"><option>Cash on delivery</option><option>Card on delivery</option><option>Bank transfer</option></select>
+        </div>
+        <div class="msg-box" id="checkoutMsg"></div>
+        <button class="btn btn-oak btn-block" id="placeOrderBtn">Place order</button>
+      </div>
+      <div><div class="cart-summary" id="checkoutSummary"></div></div>
+    </div>
+  </section>
+</div>

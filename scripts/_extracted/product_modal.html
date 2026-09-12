@@ -1,0 +1,91 @@
+<div class="modal-bg" id="productModal">
+  <div class="modal">
+    <button class="modal-close" id="closeProductModal">✕</button>
+    <h3 id="productModalTitle">Add product</h3>
+    <div class="sub">Products are added to the central warehouse and shown to customers immediately. Sellers choose which warehouse products they're able to provide.</div>
+    <input type="hidden" id="pmId">
+    <div class="field"><label>Product name</label><input id="pmName"></div>
+    <div class="field-row">
+      <div class="field"><label>Category</label><select id="pmCategory"></select></div>
+      <div class="field"><label>Icon (used if no photo)</label>
+        <select id="pmIcon">
+          <optgroup label="Furniture">
+            <option value="🪑">Chair 🪑</option><option value="🛋️">Sofa 🛋️</option><option value="🛏️">Bed 🛏️</option><option value="🪞">Wardrobe 🪞</option><option value="🍽️">Dining Table 🍽️</option><option value="📚">Bookshelf 📚</option><option value="🗄️">TV Unit 🗄️</option><option value="🪵">Coffee Table 🪵</option>
+          </optgroup>
+          <optgroup label="Fashion">
+            <option value="👕">T-Shirt 👕</option><option value="👗">Dress 👗</option><option value="👔">Shirt 👔</option><option value="👟">Shoes 👟</option><option value="👜">Bag 👜</option><option value="🧢">Cap 🧢</option>
+          </optgroup>
+          <optgroup label="Tech &amp; Electronics">
+            <option value="💻">Laptop 💻</option><option value="📱">Phone/Tablet 📱</option><option value="🎧">Headphones 🎧</option><option value="📷">Camera 📷</option><option value="⌚">Watch/Wearable ⌚</option><option value="🎮">Gaming 🎮</option><option value="🔌">Accessory 🔌</option>
+          </optgroup>
+          <optgroup label="Smart Home">
+            <option value="💡">Smart Light 💡</option><option value="📹">Camera/Security 📹</option><option value="🔊">Speaker 🔊</option><option value="🏠">Smart Home 🏠</option>
+          </optgroup>
+          <optgroup label="Virtual Products">
+            <option value="🔑">Software/License 🔑</option><option value="🎁">Gift Card 🎁</option><option value="🎓">Course 🎓</option><option value="🎟️">Digital Item 🎟️</option>
+          </optgroup>
+          <optgroup label="General">
+            <option value="🏷️">Tag/Other 🏷️</option><option value="📦">Package 📦</option>
+          </optgroup>
+        </select>
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Price ($)</label><input id="pmPrice" type="number"></div>
+      <div class="field"><label>Stock (warehouse units)</label><input id="pmStock" type="number"></div>
+    </div>
+    <div class="field"><label>Description</label><textarea id="pmDesc" rows="3"></textarea></div>
+    <div class="field-row">
+      <div class="field"><label>Upload product photo</label><input type="file" id="pmImageFile" accept="image/*"></div>
+      <div class="field"><label>Or paste photo link (URL)</label><input id="pmImageLink" placeholder="https://…"></div>
+    </div>
+    <div id="pmImagePreviewWrap" style="margin-bottom:14px;display:none;"><img id="pmImagePreview" class="id-thumb" style="max-width:140px;"></div>
+    <div class="msg-box" id="productMsg"></div>
+    <button class="btn btn-oak btn-block" id="pmSaveBtn">Save product</button>
+  </div>
+</div>
+
+<!-- ============ BULK IMPORT PRODUCTS MODAL (admin) ============
+     Two ways in: upload a real .csv file (parsed with a proper quoted-field
+     CSV parser — see parseCSVText() in legacy-ui.js), or paste rows directly
+     into the textarea. Both funnel through the exact same parse+import code
+     path, so uploading a file just fills the textarea for one last look
+     before anything is actually created. ============ -->
+<div class="modal-bg" id="bulkImportModal">
+  <div class="modal wide">
+    <button class="modal-close" id="closeBulkImportModal">✕</button>
+    <h3>Bulk import products</h3>
+    <div class="sub">Columns: <span class="mono">name,category,price,stock,image_url,description</span>. Category must match one of: <span class="mono" id="bulkCatList"></span>. Image URL and description are optional. A header row is detected automatically and skipped.</div>
+    <div class="bulk-import-actions">
+      <label class="btn btn-outline btn-sm bulk-file-btn">⬆ Upload CSV file<input type="file" id="bulkImportFile" accept=".csv,text/csv" hidden></label>
+      <span class="hint" id="bulkImportFileName"></span>
+      <button type="button" class="btn btn-outline btn-sm" id="bulkImportTemplateBtn" style="margin-left:auto;">⬇ Download CSV template</button>
+    </div>
+    <div class="field"><label style="margin-top:10px;">…or paste rows directly</label><textarea id="bulkImportText" rows="10" style="font-family:var(--font-mono);font-size:12.5px;" placeholder="Solid Oak Dining Table - 6 Seater,dining,349,20,https://example.com/photo.jpg,Kiln-dried oak table seats six comfortably.
+Cotton Crew-Neck T-Shirt,mens,24,80,,&quot;Soft breathable cotton tee, true to size.&quot;
+Wireless Noise-Cancelling Headphones,audio,129,40,,Over-ear headphones with 30-hour battery life."></textarea></div>
+    <div class="msg-box" id="bulkImportMsg"></div>
+    <button class="btn btn-oak btn-block" id="bulkImportRunBtn">Import products</button>
+  </div>
+</div>
+
+<!-- ============ ASSIGN ORDER MODAL ============ -->
+<div class="modal-bg" id="assignModal">
+  <div class="modal">
+    <button class="modal-close" id="closeAssignModal">✕</button>
+    <h3>Send order to seller</h3>
+    <div class="sub" id="assignOrderSub"></div>
+    <input type="hidden" id="assignOrderId">
+    <div class="field"><label>Seller email</label>
+      <input id="assignSellerEmail" list="assignSellerEmailList" placeholder="Type or pick a seller's email…">
+      <datalist id="assignSellerEmailList"></datalist>
+    </div>
+    <div class="field"><label>...or choose from the list</label><select id="assignSellerSelect"></select></div>
+    <p class="hint" style="margin-top:-4px;">Type an email above, or pick a shop from the dropdown — both assign the same way. Only verified sellers can be assigned.</p>
+    <div class="msg-box" id="assignMsg"></div>
+    <button class="btn btn-oak btn-block" id="confirmAssignBtn">Send order to this seller</button>
+  </div>
+</div>
+
+
+<!-- ============ SELLER DETAIL / VERIFICATION MODAL (admin) ============ -->

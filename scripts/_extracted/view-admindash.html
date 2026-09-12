@@ -1,0 +1,346 @@
+<div class="view" id="view-admindash">
+  <section class="section wrap">
+    <div class="dash">
+      <div class="dash-nav-backdrop" id="adminNavBackdrop"></div>
+      <div class="dash-side">
+        <div class="who"><b>Admin</b><span>Control panel</span></div>
+        <div class="dash-nav" id="adminNav">
+          <a data-panel="adminOverview" data-label="Overview" class="active"><span class="nav-ic">📊</span> Overview</a>
+          <a data-panel="adminSellers" data-label="Sellers"><span class="nav-ic">🧑‍💼</span> Sellers<span id="admSellersUnreadDot"></span></a>
+          <a data-panel="adminCustomers" data-label="Customers"><span class="nav-ic">🧑‍🤝‍🧑</span> Customers</a>
+          <a data-panel="adminProducts" data-label="Products"><span class="nav-ic">🪵</span> Products</a>
+          <a data-panel="adminCategories" data-label="Categories"><span class="nav-ic">🗂️</span> Categories</a>
+          <a data-panel="adminOrders" data-label="Orders"><span class="nav-ic">📦</span> Orders</a>
+          <a data-panel="adminPayouts" data-label="Payouts"><span class="nav-ic">💰</span> Payouts</a>
+          <a data-panel="adminWithdrawals" data-label="Withdrawals"><span class="nav-ic">🏧</span> Withdrawals</a>
+          <a data-panel="adminReferrals" data-label="Referrals"><span class="nav-ic">🔗</span> Referrals</a>
+          <a data-panel="adminSupportSeller" data-label="Seller Support"><span class="nav-ic">💼</span> Seller Support<span id="admSellerSupportUnreadDot"></span></a>
+          <a data-panel="adminSupportCustomer" data-label="Customer Support"><span class="nav-ic">🎧</span> Customer Support<span id="admCustomerSupportUnreadDot"></span></a>
+          <a data-panel="adminSettings" data-label="Settings"><span class="nav-ic">⚙️</span> Settings</a>
+        </div>
+        <div class="dash-nav-foot"><a href="#" class="dash-logout-link" data-drawer-logout="1"><span class="nav-ic">🚪</span> Log out</a></div>
+      </div>
+      <div class="dash-main">
+        <div class="dash-mobile-topbar" id="adminMobileBar">
+          <button class="dmt-btn" id="adminPanelPrevBtn" aria-label="Previous" type="button">←</button>
+          <div class="dmt-title" id="adminPanelTitle">Overview</div>
+          <button class="dmt-btn" id="adminPanelNextBtn" aria-label="Next" type="button">→</button>
+        </div>
+        <div class="dash-panel active" id="panel-adminOverview">
+          <div class="dash-alert-banner danger" id="adminLoginWarnBanner" style="display:none;">
+            <span class="dab-tag">Security</span>
+            <div class="dab-main">
+              <b id="adminLoginWarnText">Failed admin login attempt</b>
+              <span id="adminLoginWarnSub">A device tried to log in to the admin panel.</span>
+            </div>
+            <button class="dab-dismiss" id="adminLoginWarnDismissBtn" type="button">Dismiss</button>
+          </div>
+          <div class="dash-alert-banner" id="adminPendingBanner" style="display:none;">
+            <span class="dab-tag">Needs attention</span>
+            <div class="dab-main">
+              <b id="adminPendingBannerText">0 sellers awaiting approval</b>
+              <span>Review documents and verify or reject new seller applications.</span>
+            </div>
+            <button class="dab-cta" id="adminPendingBannerBtn" type="button">Review sellers →</button>
+          </div>
+          <div class="kpi-row">
+            <div class="kpi"><div class="kpi-top"><span class="kpi-ic">👥</span><span>Sellers total</span></div><b id="admKpiSellers">0</b></div>
+            <div class="kpi"><div class="kpi-top"><span class="kpi-ic">🧑‍🤝‍🧑</span><span>Customers total</span></div><b id="admKpiCustomers">0</b></div>
+            <div class="kpi"><div class="kpi-top"><span class="kpi-ic">⏳</span><span>Pending verification</span></div><b id="admKpiPending">0</b></div>
+            <div class="kpi"><div class="kpi-top"><span class="kpi-ic">📦</span><span>Products live</span></div><b id="admKpiProducts">0</b></div>
+            <div class="kpi"><div class="kpi-top"><span class="kpi-ic">🧾</span><span>Orders total</span></div><b id="admKpiOrders">0</b></div>
+          </div>
+          <h3 style="margin-bottom:14px;">Orders at a glance</h3>
+          <div id="adminStatusDonut"></div>
+          <h3 style="margin-bottom:14px;">Order pipeline</h3>
+          <div id="adminStatusChart" style="margin-bottom:28px;"></div>
+          <h3 style="margin-bottom:14px;">Top performers</h3>
+          <div class="leader-cols" style="margin-bottom:28px;">
+            <div>
+              <div class="hint" style="margin-bottom:8px;">Good sellers — highest rating &amp; completed orders</div>
+              <div id="admTopSellers"></div>
+            </div>
+            <div>
+              <div class="hint" style="margin-bottom:8px;">Good orders — highest value completed orders</div>
+              <div id="admTopOrders"></div>
+            </div>
+          </div>
+          <h3 style="margin-bottom:14px;">Orders awaiting assignment</h3>
+          <div id="admUnassignedOrders"></div>
+        </div>
+        <div class="dash-panel" id="panel-adminSellers">
+          <div class="section-head"><h3>Seller accounts</h3></div>
+          <div id="admSellersTable"></div>
+        </div>
+        <div class="dash-panel" id="panel-adminCustomers">
+          <div class="section-head"><h3>Buyer accounts</h3></div>
+          <div class="field" style="max-width:340px;margin-bottom:14px;"><label>Search customers</label><input id="admCustomerSearch" placeholder="Filter by name or email…"></div>
+          <div id="admCustomersTable"></div>
+        </div>
+        <div class="dash-panel" id="panel-adminProducts">
+          <div class="section-head"><h3>All products</h3><div style="display:flex;gap:8px;"><button class="btn btn-outline btn-sm" id="bulkImportBtn">⬆ Bulk import</button><button class="btn btn-oak btn-sm" id="addProductBtn">+ Add product</button></div></div>
+          <p class="hint" style="margin-bottom:14px;">Products are added to the shared warehouse. Sellers choose which ones they can fulfill.</p>
+          <div id="admProductsTable"></div>
+        </div>
+        <div class="dash-panel" id="panel-adminCategories">
+          <div class="section-head"><h3>Main &amp; sub categories</h3><div style="display:flex;gap:8px;"><button type="button" class="btn btn-outline btn-sm" id="admResetCategoriesBtn">↺ Reset to defaults</button><button type="button" class="btn btn-outline btn-sm" id="admAddCategoryBtn">+ Add main category</button></div></div>
+          <p class="hint" style="margin-bottom:16px;">Build the department structure shoppers browse everywhere — the header nav, footer, shop filters, and the "Category" dropdown when adding a product. Each main category (like Fashion) holds a few subcategories (like Men's Fashion, Women's Fashion). A subcategory with products in it can't be removed until those products are reassigned or deleted from Products.</p>
+          <div class="msg-box" id="categoriesSettingsMsg"></div>
+          <div id="admCategoriesForm"></div>
+          <button class="btn btn-oak btn-block" id="admSaveCategoriesBtn" style="margin-top:6px;">Save categories</button>
+        </div>
+        <div class="dash-panel" id="panel-adminOrders">
+          <div class="section-head"><h3>All orders</h3></div>
+          <div style="border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:20px;background:var(--bg-soft);">
+            <h4 style="margin-bottom:6px;">Quick-assign an existing order</h4>
+            <p class="hint" style="margin-bottom:14px;">Pick an unassigned order, pick a seller by their login email, and send it straight to them — same as recharging a wallet.</p>
+            <div class="field-row" style="align-items:flex-end;">
+              <div class="field"><label>Order</label><select id="admQuickAssignOrderSelect"><option value="">Select an unassigned order…</option></select></div>
+              <div class="field"><label>Seller (by email)</label><select id="admQuickAssignSellerSelect"><option value="">Select seller by email…</option></select></div>
+              <div class="field" style="flex:0 0 auto;"><button class="btn btn-oak" id="admQuickAssignBtn">→ Assign order</button></div>
+            </div>
+            <div class="msg-box" id="admQuickAssignMsg"></div>
+          </div>
+
+          <div style="border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:20px;background:var(--bg-soft);">
+            <h4 style="margin-bottom:6px;">① Create a new order</h4>
+            <p class="hint" style="margin-bottom:14px;">For orders taken outside the site (phone, WhatsApp, in person) — same as a customer placing an order themselves. Pick products and add whatever delivery details you have, then create it. It's created unassigned, exactly like a real customer order; use "Quick-assign an existing order" above to send it to a seller next.</p>
+
+            <div class="field"><label>Search products</label><input id="admCreateOrderSearch" placeholder="Filter by product name…"></div>
+            <div class="field"><label>Price range</label><div id="admCreateOrderPriceChips" class="pf-chip-row"></div></div>
+            <div id="admCreateOrderProductsTable" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;align-content:start;max-height:440px;overflow-y:auto;border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:16px;"></div>
+            <div class="msg-box" id="admCreateOrderSelectionMsg"></div>
+
+            <h4 style="margin:18px 0 6px;">Delivery details <span style="font-weight:400;color:var(--ink-soft);font-size:12.5px;">(optional)</span></h4>
+            <p class="hint" style="margin-bottom:12px;">Buyer name, country and phone number are intentionally not collected here — the seller only ever needs to trace this order by its order number, not a customer identity.</p>
+            <div class="field-row">
+              <div class="field"><label>City</label><input id="acoCity"></div>
+              <div class="field"><label>Delivery address</label><input id="acoAddress"></div>
+            </div>
+
+            <div class="msg-box" id="admCreateOrderMsg"></div>
+            <button class="btn btn-oak btn-block" id="admCreateOrderBtn" style="margin-top:6px;">Create order</button>
+          </div>
+
+          <div id="admOrdersTable"></div>
+        </div>
+        <div class="dash-panel" id="panel-adminPayouts">
+          <div class="section-head"><h3>Seller payouts</h3></div>
+
+          <!-- One seller-management card: pick a seller once, then recharge/deduct
+               their wallet and/or update their credit score & rating — all from
+               the same selection, instead of three separate pickers. -->
+          <div class="payout-manager">
+            <div class="pm-block">
+              <label class="pm-label" for="admPayoutSellerSelect">Select Seller</label>
+              <select id="admPayoutSellerSelect" class="pm-select"><option value="">Select seller by email…</option></select>
+            </div>
+
+            <div class="pm-block">
+              <label class="pm-label" for="admRechargeAmt">Recharge or deduct money</label>
+              <input type="number" min="1" step="1" id="admRechargeAmt" class="pm-amount" placeholder="Enter amount">
+              <div class="pm-wallet-actions">
+                <div class="pm-circle-wrap">
+                  <button class="pm-circle-btn pm-recharge" id="admRechargeBtn" title="Recharge wallet" aria-label="Recharge wallet"><span>+</span></button>
+                  <span class="pm-circle-label">Recharge</span>
+                </div>
+                <div class="pm-circle-wrap">
+                  <button class="pm-circle-btn pm-deduct" id="admDeductBtn" title="Deduct wallet" aria-label="Deduct wallet"><span>&minus;</span></button>
+                  <span class="pm-circle-label">Deduct</span>
+                </div>
+              </div>
+              <div class="msg-box" id="admRechargeMsg"></div>
+            </div>
+
+            <div class="pm-block pm-score-row">
+              <div class="pm-field">
+                <label class="pm-label" for="admScoreCreditInput">Credit Score</label>
+                <input type="number" min="0" max="1000" step="1" id="admScoreCreditInput" class="pm-score-input" placeholder="0–1000">
+              </div>
+              <div class="pm-field">
+                <label class="pm-label" for="admScoreRatingInput">Rating</label>
+                <input type="number" min="0" max="5" step="0.1" id="admScoreRatingInput" class="pm-score-input" placeholder="0–5">
+              </div>
+            </div>
+
+            <button class="pm-save-btn" id="admScoreSaveBtn">Save Changes</button>
+            <p class="hint" style="margin:10px 0 0;">Credit score &amp; rating are read-only everywhere else — this is the only place to change them.</p>
+            <div class="msg-box" id="admScoreMsg"></div>
+          </div>
+
+          <div style="border-top:1px solid var(--line);margin-top:30px;padding-top:20px;">
+            <div class="section-head"><h3>Payout queue</h3></div>
+            <p class="hint" style="margin-bottom:14px;">Completed orders show here once ready to credit. Crediting adds the order's actual amount + seller's profit share to that seller's active wallet.</p>
+            <div id="admPayoutsTable"></div>
+          </div>
+        </div>
+        <div class="dash-panel" id="panel-adminWithdrawals">
+          <div class="section-head"><h3>Withdrawal requests</h3></div>
+          <p class="hint" style="margin-bottom:14px;">Approve a request to move it out of the seller's available balance and mark it paid.</p>
+          <div id="admWithdrawalsTable"></div>
+        </div>
+        <div class="dash-panel" id="panel-adminReferrals">
+          <div class="section-head"><h3>Referral codes</h3></div>
+          <p class="hint" style="margin-bottom:14px;">Sellers must enter a valid referral code at signup, or pay a $3,500 registration fee instead. The three standing partner codes (34902, 48189, 19289) can be reused by multiple sellers. You can also generate one-time codes here to hand out to individual partners.</p>
+          <div class="field-row" style="align-items:flex-end;">
+            <div class="field"><label>Custom code <span style="font-weight:400;color:var(--ink-soft);">(optional — leave blank to auto-generate)</span></label><input id="refCustomCode"></div>
+            <div class="field" style="flex:0 0 auto;"><button class="btn btn-oak" id="refGenerateBtn">+ Generate code</button></div>
+          </div>
+          <div id="admReferralsTable"></div>
+          <div class="section-head" style="margin-top:26px;"><h3>Which client used which code</h3></div>
+          <p class="hint" style="margin-bottom:14px;">Every seller who signed up with a referral code, newest first.</p>
+          <div id="admReferralUsageTable"></div>
+          <div class="section-head" style="margin-top:34px;"><h3>Registration fee coupons</h3></div>
+          <p class="hint" style="margin-bottom:14px;">Sellers who pay the $3,500 no-referral registration fee can enter a coupon code for a discount. Set whatever percentage you like and generate and manage codes here.</p>
+          <div class="field-row" style="align-items:flex-end;">
+            <div class="field"><label>Custom code <span style="font-weight:400;color:var(--ink-soft);">(optional — leave blank to auto-generate)</span></label><input id="couponCustomCode"></div>
+            <div class="field" style="max-width:160px;"><label>Discount %</label>
+              <input type="number" id="couponDiscountPct" min="1" max="100" step="1" value="10" placeholder="e.g. 10">
+            </div>
+            <div class="field" style="flex:0 0 auto;"><button class="btn btn-oak" id="couponGenerateBtn">+ Generate coupon</button></div>
+          </div>
+          <div id="admCouponsTable"></div>
+        </div>
+        <div class="dash-panel" id="panel-adminSupportSeller">
+          <div class="section-head"><h3>Seller support</h3></div>
+          <p class="hint" style="margin-bottom:14px;">Conversations with your verified sellers — onboarding questions, order issues, payout help.</p>
+          <div class="two-col messages-layout">
+            <div class="thread-list" id="admThreadListSeller"></div>
+            <div class="chat-pane" id="admChatPaneSeller"><div class="empty"><div class="ic">💬</div>Select a conversation on the left.</div></div>
+            <div class="drafts-panel">
+              <div class="drafts-head"><b>Saved replies</b><button class="btn btn-sm btn-oak" id="draftAddBtnSeller">+ New</button></div>
+              <div id="admDraftsListSeller"></div>
+            </div>
+          </div>
+        </div>
+        <div class="dash-panel" id="panel-adminSupportCustomer">
+          <div class="section-head"><h3>Customer support</h3></div>
+          <p class="hint" style="margin-bottom:14px;">Conversations with shoppers — order questions, delivery help, returns.</p>
+          <div class="two-col messages-layout">
+            <div class="thread-list" id="admThreadListCustomer"></div>
+            <div class="chat-pane" id="admChatPaneCustomer"><div class="empty"><div class="ic">💬</div>Select a conversation on the left.</div></div>
+            <div class="drafts-panel">
+              <div class="drafts-head"><b>Saved replies</b><button class="btn btn-sm btn-oak" id="draftAddBtnCustomer">+ New</button></div>
+              <div id="admDraftsListCustomer"></div>
+            </div>
+          </div>
+          <div class="section-head" style="margin-top:30px;"><h3>Contact form submissions</h3></div>
+          <p class="hint" style="margin-bottom:14px;">Messages sent from the site's Contact Us page and quick support tickets.</p>
+          <div id="admContactRequests"></div>
+        </div>
+        <div class="dash-panel" id="panel-adminSettings">
+          <h3 style="margin-bottom:16px;">Store settings</h3>
+          <div class="msg-box" id="storeSettingsMsg"></div>
+          <div class="field"><label>Store color theme <span style="font-weight:400;color:var(--ink-soft);">(the store's overall brand color — applies everywhere, in admin, seller and customer panels, for every visitor; each theme has its own light and dark mode, which visitors still switch themselves)</span></label>
+            <div class="scheme-radio-group" id="admColorSchemeGroup">
+              <label class="scheme-radio-option" data-scheme-option="deep-purple">
+                <input type="radio" name="admColorScheme" value="deep-purple" checked>
+                <span class="scheme-swatch" style="background:#94168A;"></span>
+                <span class="scheme-radio-name">Deep Purple<br><span style="font-weight:400;color:var(--ink-soft);">(default)</span></span>
+              </label>
+              <label class="scheme-radio-option" data-scheme-option="wayfair">
+                <input type="radio" name="admColorScheme" value="wayfair">
+                <span class="scheme-swatch" style="background:#7C3AED;"></span>
+                <span class="scheme-radio-name">Wayfair<br><span style="font-weight:400;color:var(--ink-soft);">Purple/Magenta</span></span>
+              </label>
+              <label class="scheme-radio-option" data-scheme-option="coral-red">
+                <input type="radio" name="admColorScheme" value="coral-red">
+                <span class="scheme-swatch" style="background:#E1362B;"></span>
+                <span class="scheme-radio-name">Coral Red</span>
+              </label>
+              <label class="scheme-radio-option" data-scheme-option="ocean-teal">
+                <input type="radio" name="admColorScheme" value="ocean-teal">
+                <span class="scheme-swatch" style="background:#0E8074;"></span>
+                <span class="scheme-radio-name">Ocean Teal</span>
+              </label>
+              <label class="scheme-radio-option" data-scheme-option="forest-green">
+                <input type="radio" name="admColorScheme" value="forest-green">
+                <span class="scheme-swatch" style="background:#1B7A3D;"></span>
+                <span class="scheme-radio-name">Forest Green</span>
+              </label>
+              <label class="scheme-radio-option" data-scheme-option="midnight-navy">
+                <input type="radio" name="admColorScheme" value="midnight-navy">
+                <span class="scheme-swatch" style="background:#1D4E89;"></span>
+                <span class="scheme-radio-name">Midnight Navy</span>
+              </label>
+              <label class="scheme-radio-option" data-scheme-option="sunset-amber">
+                <input type="radio" name="admColorScheme" value="sunset-amber">
+                <span class="scheme-swatch" style="background:#C2790C;"></span>
+                <span class="scheme-radio-name">Sunset Amber</span>
+              </label>
+              <label class="scheme-radio-option" data-scheme-option="rose-quartz">
+                <input type="radio" name="admColorScheme" value="rose-quartz">
+                <span class="scheme-swatch" style="background:#C2255C;"></span>
+                <span class="scheme-radio-name">Rose Quartz</span>
+              </label>
+            </div>
+          </div>
+          <button class="btn btn-oak" id="admSaveColorSchemeBtn" style="margin-bottom:30px;">Save Changes</button>
+
+          <div class="field"><label>Store name <span style="font-weight:400;color:var(--ink-soft);">(shown in the header, footer, admin login, and browser tab everywhere in the store)</span></label><input id="admStoreName"></div>
+          <button class="btn btn-oak" id="admSaveStoreNameBtn" style="margin-bottom:30px;">Save store name</button>
+
+          <h3 style="margin-bottom:6px;border-top:1px solid var(--line);padding-top:26px;">Auto-reply message</h3>
+          <p class="hint" style="margin-bottom:16px;">Sent automatically as "Support Team" the first time a seller or customer ever opens a brand-new Support chat — the same message either way. Use <code>{firstName}</code> if you want it filled in automatically for each person.</p>
+          <div class="msg-box" id="autoMsgSettingsMsg"></div>
+          <div class="field"><label>Auto-reply message</label><textarea id="admAutoMsg" rows="2" maxlength="300"></textarea></div>
+          <div style="margin-bottom:30px;display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn btn-oak" id="admSaveAutoMsgBtn">Save auto-reply message</button>
+            <button type="button" class="btn btn-outline" id="admResetAutoMsgBtn">Reset to default</button>
+          </div>
+
+          <h3 style="margin-bottom:6px;border-top:1px solid var(--line);padding-top:26px;">Frozen store message</h3>
+          <p class="hint" style="margin-bottom:16px;">Shown instead of the full dashboard to any seller whose store you freeze (see "Freeze store" on a seller's detail panel) — they see only this message and a WhatsApp button, with no other option in their dashboard.</p>
+          <div class="msg-box" id="frozenMsgSettingsMsg"></div>
+          <div class="field"><label>Message shown to a frozen seller</label><textarea id="admFrozenMsg" rows="2" maxlength="300"></textarea></div>
+          <div class="field"><label>WhatsApp number <span style="font-weight:400;color:var(--ink-soft);">(country code + number, digits only — powers the WhatsApp button the frozen seller sees)</span></label><input id="admFrozenWhatsapp" placeholder="15795512721"></div>
+          <div style="margin-bottom:30px;display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn btn-oak" id="admSaveFrozenMsgBtn">Save frozen store message</button>
+            <button type="button" class="btn btn-outline" id="admResetFrozenMsgBtn">Reset to default</button>
+          </div>
+
+          <h3 style="margin-bottom:6px;border-top:1px solid var(--line);padding-top:26px;">Featured Brands</h3>
+          <p class="hint" style="margin-bottom:16px;">Shown as a scrollable row on the home page. Give each card a name and either paste a logo image link or upload a picture — leave the logo blank to fall back to a bold colored wordmark instead.</p>
+          <div class="msg-box" id="brandsSettingsMsg"></div>
+          <div id="admBrandsForm"></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:30px;">
+            <button type="button" class="btn btn-outline" id="admAddBrandBtn">+ Add brand card</button>
+            <button class="btn btn-oak" id="admSaveBrandsBtn">Save Featured Brands</button>
+          </div>
+
+          <h3 style="margin-bottom:6px;border-top:1px solid var(--line);padding-top:26px;">Seller boost deals</h3>
+          <p class="hint" style="margin-bottom:16px;">Shown as three cards on every seller's dashboard overview — use them to promote whatever increases profitable orders right now (bundles, fast fulfillment, featured products, seasonal pushes, etc).</p>
+          <div class="msg-box" id="dealsSettingsMsg"></div>
+          <div id="admDealsForm"></div>
+          <button class="btn btn-oak" id="admSaveDealsBtn" style="margin-bottom:30px;">Save deals</button>
+
+          <h3 style="margin-bottom:16px;border-top:1px solid var(--line);padding-top:26px;">Admin account settings</h3>
+          <div class="msg-box" id="adminSettingsMsg"></div>
+          <div class="field-row">
+            <div class="field"><label>Username</label><input id="admNewUser"></div>
+            <div class="field"><label>Current password</label><input id="admCurPass" type="password"></div>
+          </div>
+          <div class="field"><label>New password <span style="font-weight:400;color:var(--ink-soft);">(leave blank to keep current)</span></label><input id="admNewPass" type="password"></div>
+          <button class="btn btn-oak" id="admSaveSettingsBtn" style="margin-bottom:30px;">Save changes</button>
+
+          <h3 style="margin-bottom:6px;border-top:1px solid var(--line);padding-top:26px;">Store contact info</h3>
+          <p class="hint" style="margin-bottom:16px;">Shown in the site footer on every page — storefront, seller panel, and admin panel alike.</p>
+          <div class="msg-box" id="storeContactMsg"></div>
+          <div class="field-row">
+            <div class="field"><label>Contact email</label><input id="admContactEmail" type="email" placeholder="support@yourstore.com"></div>
+            <div class="field"><label>Contact phone</label><input id="admContactPhone" type="tel" placeholder="+1 (555) 000-0000"></div>
+          </div>
+          <div class="field"><label>Store address / location</label><input id="admContactAddress" placeholder="123 Main St, Suite 4, City, State ZIP, Country"></div>
+          <button class="btn btn-oak" id="admSaveContactBtn">Save contact info</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <nav class="dash-bottom-tabs" id="adminBottomTabs">
+    <a href="#" data-panel="adminOverview" class="active"><span class="dbt-ic">📊</span>Overview</a>
+    <a href="#" data-panel="adminSellers"><span class="dbt-ic">🧑‍💼</span>Sellers<span class="dbt-dot" id="adminBtSellersDot"></span></a>
+    <a href="#" data-panel="adminOrders"><span class="dbt-ic">📦</span>Orders</a>
+    <a href="#" data-panel="adminSupportCustomer"><span class="dbt-ic">🎧</span>Support<span class="dbt-dot" id="adminBtSupportDot"></span></a>
+    <a href="#" data-panel="more"><span class="dbt-ic">☰</span>More</a>
+  </nav>
+</div>
